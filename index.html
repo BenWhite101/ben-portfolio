@@ -13,7 +13,7 @@ description: Frontend developer building fast, accessible Magento 2 storefronts 
       <div class="hero-id">
         <span class="avatar"><img src="/assets/img/me.jpg" alt="Photo of Ben" width="64" height="64"><span class="avail"
             aria-hidden="true"></span></span>
-        <p class="eyebrow">Frontend developer · Open to new roles</p>
+        <p class="eyebrow">Frontend Developer open to new roles</p>
       </div>
       <h1 class="display"><span class="w">Hello</span> <span class="w" style="animation-delay:.08s">There!</span><br>
         <span class="w" style="animation-delay:.16s">I'm</span> <em style="animation-delay:.24s">Ben</em></h1>
@@ -294,6 +294,7 @@ ben.caresAbout.<span class="t">includes</span>(<span class="s">'detail'</span>);
     </div>
   </section>
 
+  {% comment %} ORIGINAL: "Solid from the ground up" stack section (kept for reference)
   <section class="forest" id="stack" aria-labelledby="stack-title">
     <canvas id="forest" aria-hidden="true" width="3176" height="1674"></canvas>
     <div class="wrap forest-inner">
@@ -328,6 +329,7 @@ ben.caresAbout.<span class="t">includes</span>(<span class="s">'detail'</span>);
       </div>
     </div>
   </section>
+  {% endcomment %}
 
   <section class="section hidden" id="process" aria-labelledby="process-title">
     <div class="wrap">
@@ -361,9 +363,10 @@ ben.caresAbout.<span class="t">includes</span>(<span class="s">'detail'</span>);
     </div>
   </section>
 
+  {% comment %} ORIGINAL: contact section (kept for reference, now merged into the forest section below)
   <section class="section contact" id="contact" aria-labelledby="contact-title">
     <div class="wrap contact-grid">
-      <div class="contact-copy">
+      <div class="contact-copy" style="text-shadow: 0 0 10px rgba(0, 0, 0, 0.3);">
         <p class="eyebrow">Get in touch</p>
         <h2 class="display" id="contact-title">Let's build something together.</h2>
         <p>Whether you have a project in mind, need an extra pair of hands on your team or have a role to talk about,
@@ -375,6 +378,55 @@ ben.caresAbout.<span class="t">includes</span>(<span class="s">'detail'</span>);
         </div>
         <div class="links">
           <a href="https://www.linkedin.com/in/ben-white-795001121/" target="_blank">LinkedIn</a>
+          <a href="/assets/cv/ben-white-cv.pdf" download="Ben White - 2026 CV.pdf">Download CV</a>
+        </div>
+      </div>
+      <form class="panel" id="contactForm" name="contact" method="POST" action="/" data-netlify="true"
+        netlify-honeypot="company" novalidate="">
+        <input type="hidden" name="form-name" value="contact">
+        <p class="hp" aria-hidden="true"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
+        <div class="two">
+          <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name"
+              required=""></div>
+          <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email"
+              autocomplete="email" required=""></div>
+        </div>
+        <div class="field"><label for="f-type">What would you like to discuss?</label>
+          <select id="f-type" name="type">
+            <option>A job or contract role</option>
+            <option>A website or store project</option>
+            <option>Magento 2 / Hyvä work</option>
+            <option>WordPress build</option>
+            <option>Email templates</option>
+            <option>Something else</option>
+          </select>
+        </div>
+        <div class="field"><label for="f-msg">Tell me a bit about it</label><textarea id="f-msg"
+            name="message" required=""></textarea></div>
+        <button class="btn btn-primary magnetic" type="submit" style="justify-self:start">Send message</button>
+        <p class="status" id="formStatus" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+  {% endcomment %}
+
+  <!-- Combined: forest background with the contact section overlaid -->
+  <section class="forest forest-contact" id="contact" aria-labelledby="contact-title">
+    <canvas id="forest" aria-hidden="true" width="3176" height="1674"></canvas>
+    <div class="wrap forest-inner contact-grid">
+      <div class="contact-copy">
+        <p class="eyebrow">Get in touch</p>
+        <h2 class="display" id="contact-title">Let's build something together.</h2>
+        <p>Whether you have a project in mind, need an extra pair of hands on your team or have a role to talk about,
+          I'd love to hear from you.</p>
+        <p>Send a message using the form, or drop me an email.</p>
+        <div class="mailrow">
+          <code id="email">ben.p.white101@hotmail.com</code>
+          <button class="btn btn-ghost" type="button" id="copyBtn" aria-live="polite">Copy email</button>
+        </div>
+        <div class="links">
+          <a href="https://www.linkedin.com/in/ben-white-795001121/" target="_blank" rel="noopener"
+            aria-label="LinkedIn (opens in a new tab)">LinkedIn <span aria-hidden="true">↗</span></a>
           <a href="/assets/cv/ben-white-cv.pdf" download="Ben White - 2026 CV.pdf">Download CV</a>
         </div>
       </div>

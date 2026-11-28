@@ -1939,6 +1939,47 @@ html:has(.lightbox[open]) {
   color: var(--amber);
   border-color: var(--amber);
 }
+/* Combined forest + contact section: contact copy and form sit over the forest canvas */
+.forest-contact {
+  border-top: 1px solid var(--line);
+}
+.forest-contact h2 {
+  margin: 18px 0 22px;
+}
+/* --muted is too faint over the scene: lift small text to --soft */
+.forest-contact .eyebrow,
+.forest-contact .field label,
+.forest-contact .links a {
+  color: var(--soft);
+}
+.forest-contact .links a {
+  border-bottom-color: rgba(var(--text-rgb), 0.45);
+}
+.forest-contact .links a:hover {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+/* Solid surfaces instead of see-through glass */
+.forest-contact form.panel {
+  background: rgba(var(--ink-rgb), 0.86);
+  border-color: rgba(var(--text-rgb), 0.22);
+}
+.forest-contact .btn-ghost {
+  background: rgba(var(--ink-rgb), 0.9);
+  border-color: rgba(var(--text-rgb), 0.55);
+}
+.forest-contact .btn-ghost:hover {
+  border-color: var(--amber);
+}
+/* Input edges need 3:1 against their surroundings (WCAG 1.4.11) */
+.forest-contact .field input,
+.forest-contact .field select,
+.forest-contact .field textarea {
+  border-color: rgba(var(--text-rgb), 0.5);
+}
+.forest-contact .field [aria-invalid="true"] {
+  border-color: var(--amber);
+}
 form.panel {
   display: grid;
   gap: 16px;

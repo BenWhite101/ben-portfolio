@@ -36,7 +36,10 @@
   const form = document.getElementById('contactForm'), status = document.getElementById('formStatus');
   form.addEventListener('submit', e => {
     e.preventDefault();
-    const missing = [...form.querySelectorAll('[required]')].find(el => !el.value.trim() || (el.type === 'email' && !/^\S+@\S+\.\S+$/.test(el.value)));
+    const required = [...form.querySelectorAll('[required]')];
+    required.forEach(el => el.removeAttribute('aria-invalid'));
+    const missing = required.find(el => !el.value.trim() || (el.type === 'email' && !/^\S+@\S+\.\S+$/.test(el.value)));
+    if (missing) { missing.setAttribute('aria-invalid', 'true'); missing.setAttribute('aria-describedby', 'formStatus'); }
     if (missing) { status.style.color = 'var(--amber)'; status.textContent = 'Add your ' + missing.name + ' so I can reply.'; missing.focus(); return; }
     const btn = form.querySelector('[type=submit]');
     btn.disabled = true; status.style.color = ''; status.textContent = 'Sending…';
