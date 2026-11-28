@@ -1942,9 +1942,26 @@ html:has(.lightbox[open]) {
 /* Combined forest + contact section: contact copy and form sit over the forest canvas */
 .forest-contact {
   border-top: 1px solid var(--line);
+  /* Shorter than the stack section: let the content set the height and keep
+     just enough room below it for the treeline */
+  min-height: 0;
+  padding-bottom: clamp(120px, 15vw, 200px);
 }
 .forest-contact h2 {
   margin: 18px 0 22px;
+}
+/* Halo behind text that sits straight on the scene: a tight edge for crisp letterforms
+   plus a soft glow, in the page ground colour (dark on night palettes, light on day ones),
+   so copy stays readable when bright aurora or haze drifts behind it. */
+.forest-contact .contact-copy {
+  text-shadow:
+    0 0 2px rgba(var(--ink-rgb), 0.9),
+    0 0 10px rgba(var(--ink-rgb), 0.8),
+    0 0 26px rgba(var(--ink-rgb), 0.6);
+}
+/* Buttons have their own solid fill, so no halo there */
+.forest-contact .contact-copy .btn {
+  text-shadow: none;
 }
 /* --muted is too faint over the scene: lift small text to --soft */
 .forest-contact .eyebrow,
@@ -1959,10 +1976,29 @@ html:has(.lightbox[open]) {
   color: var(--amber);
   border-color: var(--amber);
 }
-/* Solid surfaces instead of see-through glass */
+/* Form card: solid surface (not see-through glass), a faint top sheen,
+   a hairline highlight on the top edge and a soft drop shadow to lift it off the scene */
 .forest-contact form.panel {
-  background: rgba(var(--ink-rgb), 0.86);
-  border-color: rgba(var(--text-rgb), 0.22);
+  gap: 18px;
+  padding: clamp(22px, 2.6vw, 30px);
+  border-radius: 22px;
+  border-color: rgba(var(--text-rgb), 0.16);
+  background:
+    linear-gradient(180deg, rgba(var(--text-rgb), 0.05), rgba(var(--text-rgb), 0) 45%),
+    rgba(var(--ink-rgb), 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(var(--text-rgb), 0.1),
+    0 30px 70px -28px rgba(0, 0, 0, 0.65);
+}
+.forest-contact .two {
+  gap: 18px;
+}
+.forest-contact .field {
+  gap: 8px;
+}
+.forest-contact .field label {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
 }
 .forest-contact .btn-ghost {
   background: rgba(var(--ink-rgb), 0.9);
@@ -1971,14 +2007,75 @@ html:has(.lightbox[open]) {
 .forest-contact .btn-ghost:hover {
   border-color: var(--amber);
 }
-/* Input edges need 3:1 against their surroundings (WCAG 1.4.11) */
+/* Inputs: a touch of fill so they read as wells in the card.
+   Edges stay at 3:1 against their surroundings (WCAG 1.4.11). */
 .forest-contact .field input,
 .forest-contact .field select,
 .forest-contact .field textarea {
+  padding: 13px 16px;
+  border-radius: 12px;
   border-color: rgba(var(--text-rgb), 0.5);
+  background-color: rgba(var(--text-rgb), 0.04);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background-color 0.2s;
+}
+.forest-contact .field input:hover,
+.forest-contact .field select:hover,
+.forest-contact .field textarea:hover {
+  border-color: rgba(var(--text-rgb), 0.7);
+}
+.forest-contact .field input:focus,
+.forest-contact .field select:focus,
+.forest-contact .field textarea:focus {
+  border-color: var(--amber);
+  background-color: rgba(var(--text-rgb), 0.06);
+  box-shadow: 0 0 0 4px rgba(var(--acc-rgb), 0.2);
 }
 .forest-contact .field [aria-invalid="true"] {
   border-color: var(--amber);
+}
+/* Custom select chevron (drawn with two gradients so it follows the palette colour) */
+.forest-contact .field select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 44px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--soft) 50%),
+    linear-gradient(135deg, var(--soft) 50%, transparent 50%);
+  background-position:
+    calc(100% - 22px) 50%,
+    calc(100% - 16px) 50%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+.forest-contact .field select option {
+  background: var(--ink-2);
+  color: var(--moon);
+}
+.forest-contact .field textarea {
+  min-height: 132px;
+  line-height: 1.5;
+}
+.forest-contact form.panel [type="submit"] {
+  margin-top: 4px;
+  padding-inline: 32px;
+}
+/* The status line is empty until you submit: take it out of the grid flow while empty
+   (no row, no gap) so it doesn't leave dead space under the button. It stays rendered,
+   not display:none, so the aria-live announcement still fires when text arrives. */
+.forest-contact form.panel {
+  position: relative;
+}
+.forest-contact .status {
+  margin: 0;
+  text-align: center;
+}
+.forest-contact .status:empty {
+  position: absolute;
+  min-height: 0;
 }
 form.panel {
   display: grid;
