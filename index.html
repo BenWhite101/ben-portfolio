@@ -211,7 +211,29 @@ ben.caresAbout.<span class="t">includes</span>(<span class="s">'detail'</span>);
               {%- endfor %}
             </div>
             {%- endif %}
-            <div class="tags" style="--c1:#9d8cff">{% for t in p.tags %}<span>{{ t }}</span>{% endfor %}{% if p.link %}<a href="{{ p.link }}">Case study →</a>{% endif %}{% if p.live %}<a href="{{ p.live }}" target="_blank" rel="noopener" aria-label="Try {{ p.name }} live (opens in a new tab)">Try it live →</a>{% endif %}</div>
+            <div class="tags" style="--c1:#9d8cff">{% for t in p.tags %}<span>{{ t }}</span>{% endfor %}</div>
+            {%- if p.link or p.live or p.figma %}
+            <div class="card-actions">
+              {%- if p.link %}
+              <a class="card-cta" href="{{ p.link }}">
+                <span class="cta-label">Case study</span>
+                <svg class="cta-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+              </a>
+              {%- endif %}
+              {%- if p.live %}
+              <a class="card-cta" href="{{ p.live }}" target="_blank" rel="noopener" aria-label="Try {{ p.name }} live (opens in a new tab)">
+                <span class="cta-label">Try it live</span>
+                <svg class="cta-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg>
+              </a>
+              {%- endif %}
+              {%- if p.figma %}
+              <a class="card-cta" href="{{ p.figma }}" target="_blank" rel="noopener" aria-label="View the {{ p.name }} Figma prototype (opens in a new tab)">
+                <span class="cta-label">View Figma prototype</span>
+                <svg class="cta-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg>
+              </a>
+              {%- endif %}
+            </div>
+            {%- endif %}
           </div>
         </article>
         {%- endfor %}

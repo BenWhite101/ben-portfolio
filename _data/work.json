@@ -18,6 +18,24 @@
     "tags": ["React", "Vite", "CSS", "Netlify"]
   },
   {
+    "name": "DeliverMyContainer",
+    "img": "dmc.png",
+    "fit": true,
+    "alt": "Screenshot of the DeliverMyContainer dashboard showing cards for finding jobs, quotes, active jobs, watchlist and invoices",
+    "url": "dmc",
+    "figma": "https://www.figma.com/proto/f6WSZAQYHwE0R17uzVBkXU/DMC?node-id=916-65154&t=BokO8WvhJMUGgaUk-1&scaling=scale-down&content-scaling=fixed&page-id=44%3A11057&starting-point-node-id=134%3A28816&show-proto-sidebar=1",
+    "c1": "#f2622e",
+    "c2": "#1c222b",
+    "meta": "Figma · React · Design & Development",
+    "summary": "Designed and built a dashboard for booking shipping containers, from Figma prototype through to a working React app.",
+    "points": [
+      "Designed the full user journey in Figma, from finding a job and requesting quotes to managing bookings and invoices",
+      "Built a clickable prototype to test the flows before writing any code",
+      "Developed the dashboard in React and Tailwind CSS with reusable components that match the designs"
+    ],
+    "tags": ["Figma", "React", "Tailwind CSS", "UI/UX", "Design"]
+  },
+  {
     "name": "APUK",
     "img": "apuk.jpg",
     "url": "apukonline.com",
