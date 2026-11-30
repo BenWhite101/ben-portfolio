@@ -274,14 +274,6 @@ p {
   gap: 10px;
   color: var(--moon);
 }
-.logo i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--amber);
-  box-shadow: 0 0 12px 3px rgba(var(--acc-rgb), 0.55);
-  animation: blink 3.4s ease-in-out infinite;
-}
 .nav-links {
   display: flex;
   align-items: center;
