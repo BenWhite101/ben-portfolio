@@ -441,6 +441,10 @@ a:focus-visible > .dl-icon {
   gap: clamp(36px, 5vw, 64px);
   align-items: center;
 }
+
+.hero-grid .eyebrow {
+  
+}
 .hero-copy {
   min-width: 0;
 }
@@ -520,6 +524,7 @@ a:focus-visible > .dl-icon {
   font-size: clamp(1.05rem, 1.4vw, 1.2rem);
   max-width: 34em;
   animation: fade 1s 0.5s both;
+  text-shadow: 0 0 1px rgba(0,0,0,0.9),0 0 5px rgba(0,0,0,0.9);
 }
 .cta-row {
   display: flex;
@@ -573,6 +578,10 @@ a:focus-visible > .dl-icon {
   color: var(--moon);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+}
+/* --muted is too faint over the aurora ribbons: lift to --soft */
+.hero .eyebrow {
+  color: var(--soft);
 }
 
 .hero-card {
