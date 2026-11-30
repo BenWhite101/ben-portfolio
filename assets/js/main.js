@@ -230,10 +230,11 @@
     { a: .42, r: .6, sx: .00005, sy: .00008, px: .15, py: .8, ph: 1 }
   ];
   const hs = document.getElementById('heroStars'), sctx = hs.getContext('2d');
+  const hdc = document.getElementById('heroDragon'), hdctx = hdc.getContext('2d');
   let hw = 1, hh = 1, heroStars = [];
   function aSize() {
     aw = Math.max(1, Math.round(hero.clientWidth * .22)); ah = Math.max(1, Math.round(hero.clientHeight * .22)); au.width = aw; au.height = ah;
-    hw = hero.clientWidth; hh = hero.clientHeight; hs.width = Math.round(hw * DPR); hs.height = Math.round(hh * DPR);
+    hw = hero.clientWidth; hh = hero.clientHeight; hs.width = hdc.width = Math.round(hw * DPR); hs.height = hdc.height = Math.round(hh * DPR);
     const r = mulberry32(77);
     heroStars = Array.from({ length: Math.round(Math.min(150, Math.max(60, hw * hh / 5000))) }, () => ({ x: r() * hw, y: Math.pow(r(), 1.4) * hh * .8, r: .4 + Math.pow(r(), 3) * 1.1, d: .3 + r() * .7, ph: r() * 6.28, sp: .0004 + r() * .0012 }));
   }
@@ -291,6 +292,8 @@
     actx.globalCompositeOperation = 'source-over';
     drawHeroStars(RM ? 5200 : t);
     drawLights(RM ? 5200 : t);
+    hdctx.setTransform(DPR, 0, 0, DPR, 0, 0); hdctx.clearRect(0, 0, hw, hh);
+    if (P.lights) drawDragon(hdctx, heroDrg, t, hw, hh, (amx - .5) * -10, (amy - .5) * -6);
   }
 
   /* ---- forest ---- */
@@ -446,7 +449,8 @@
     }
     const oys = [];
     LAYERS.forEach((L, i) => {
-      if (i === 2) drawDragon(ft, sp); // between the far ridges and the treeline, so the near hills can hide it
+      // between the far ridges and the treeline, so the near hills can hide it; same parallax as the ridges around it
+      if (i === 2) drawDragon(ctx, drg, ft, W, H, (mouse.sx - .5) * 2 * .4 * 26, sp * .4 * 70);
       const ox = -PAD + (mouse.sx - .5) * 2 * L.depth * 26, oy = sp * L.depth * 70; oys.push(oy);
       ctx.drawImage(layerC[i], ox, oy, W + PAD * 2, H + EXTRA);
       if (hl[i] > .01) {
@@ -467,7 +471,10 @@
   /* ---- easter egg: a dragon crosses the ridges now and then, alternating direction ---- */
   const dc = document.createElement('canvas'), dx2 = dc.getContext('2d');
   const DB = { x0: -2.15, x1: 1.35, y0: -1.7, y1: 1.7 }; // dragon bounds in body units
-  const drg = { on: false, dir: 1, p: 0, dur: 14000, wait: 1500, last: 0 }; // wait only counts down while the forest is on screen
+  // one flight state per scene; wait only counts down while that scene is on screen
+  // y: [start height, swoop depth] as fractions of the scene, rim: strength of the light on its upper edges
+  const drg = { on: false, dir: 1, p: 0, dur: 14000, wait: 1500, last: 0, y: [.27, .2], size: 1, durK: 4, rim: 1 };
+  const heroDrg = { on: false, dir: -1, p: 0, dur: 14000, wait: 2500, last: 0, y: [.22, .14], size: 1.15, durK: 6, rim: 2 }; // swoops through the ribbon band
   function dragonPath(x, ft, f) {
     // spine (x, y, half-width) from tail tip to head, tail swaying
     const spine = [[-1.85, .05, .012], [-1.5, .03, .03], [-1.1, 0, .05], [-.7, -.02, .08], [-.4, -.03, .12], [-.1, -.04, .15], [.2, -.05, .14], [.42, -.1, .1], [.6, -.2, .075], [.74, -.3, .066], [.86, -.36, .066], [.95, -.36, .07]]
@@ -504,21 +511,22 @@
     for (const pt of [F[1], F[2], R]) { const c = sc(prev, pt); x.quadraticCurveTo(c[0], c[1], pt[0], pt[1]); if (pt !== R) x.lineTo(Wr[0], Wr[1]), x.lineTo(pt[0], pt[1]); prev = pt; }
     x.closePath();
   }
-  function drawDragon(ft, sp) {
+  // c: target context (already DPR-scaled), d: flight state, w/h: scene size, ox/oy: parallax offset
+  function drawDragon(c, d, ft, w, h, ox, oy) {
     if (RM) return;
-    const dt = drg.last ? Math.min(100, Math.max(0, ft - drg.last)) : 16; drg.last = ft;
-    if (!drg.on) {
-      drg.wait -= dt; if (drg.wait > 0) return;
-      drg.on = true; drg.p = 0; drg.dur = 11000 + W * 4;
+    const dt = d.last ? Math.min(100, Math.max(0, ft - d.last)) : 16; d.last = ft;
+    if (!d.on) {
+      d.wait -= dt; if (d.wait > 0) return;
+      d.on = true; d.p = 0; d.dur = 11000 + w * d.durK;
     }
-    drg.p += dt / drg.dur;
-    if (drg.p >= 1) { drg.on = false; drg.dir *= -1; drg.wait = 4000 + Math.random() * 4000; return; }
-    const s = Math.max(15, Math.min(30, W * .021)), m = 2.4 * s, p = drg.p;
+    d.p += dt / d.dur;
+    if (d.p >= 1) { d.on = false; d.dir *= -1; d.wait = 4000 + Math.random() * 4000; return; }
+    const s = Math.max(15, Math.min(30, w * .021)) * d.size, m = 2.4 * s, p = d.p;
     // slow wingbeats that fade into glides
     const beat = .5 + .5 * Math.sin(ft * .00045), ph = ft * .0042, f = .3 * (1 - beat) + beat * Math.sin(ph);
-    const x = drg.dir > 0 ? -m + (W + m * 2) * p : W + m - (W + m * 2) * p;
-    const y = H * (.27 + .2 * Math.sin(Math.PI * p)) - Math.cos(ph) * beat * s * .12;
-    const slope = Math.cos(Math.PI * p) * .2 * H * Math.PI / (W + m * 2); // dy/dx of the swoop
+    const x = d.dir > 0 ? -m + (w + m * 2) * p : w + m - (w + m * 2) * p;
+    const y = h * (d.y[0] + d.y[1] * Math.sin(Math.PI * p)) - Math.cos(ph) * beat * s * .12;
+    const slope = Math.cos(Math.PI * p) * d.y[1] * h * Math.PI / (w + m * 2); // dy/dx of the swoop
     // draw the silhouette offscreen, then light its upper edges with the aurora
     const cw = Math.ceil((DB.x1 - DB.x0) * s * DPR), ch = Math.ceil((DB.y1 - DB.y0) * s * DPR);
     if (dc.width !== cw || dc.height !== ch) { dc.width = cw; dc.height = ch; }
@@ -530,20 +538,18 @@
     dx2.beginPath(); wingPath(dx2, f, 0, 1); dx2.fill();
     dx2.globalCompositeOperation = 'source-atop';
     const g = dx2.createLinearGradient(0, DB.y0, 0, .35);
-    g.addColorStop(0, `rgba(${P.rim[1]},.4)`); g.addColorStop(.55, `rgba(${P.rim[1]},.12)`); g.addColorStop(1, `rgba(${P.rim[1]},0)`);
+    g.addColorStop(0, `rgba(${P.rim[1]},${.4 * d.rim})`); g.addColorStop(.55, `rgba(${P.rim[1]},${.12 * d.rim})`); g.addColorStop(1, `rgba(${P.rim[1]},0)`);
     dx2.fillStyle = g; dx2.fillRect(DB.x0, DB.y0, DB.x1 - DB.x0, DB.y1 - DB.y0);
     dx2.globalCompositeOperation = 'source-over';
     // faint bones on the near wing
-    dx2.strokeStyle = `rgba(${P.rim[1]},.28)`; dx2.lineWidth = .028; dx2.lineCap = dx2.lineJoin = 'round';
+    dx2.strokeStyle = `rgba(${P.rim[1]},${.28 * d.rim})`; dx2.lineWidth = .028; dx2.lineCap = dx2.lineJoin = 'round';
     const bone = ([px, span]) => [px, -.07 - span * f], Wr = bone([.32, 1.02]);
     dx2.beginPath(); [[.22, 0], [.02, .55], [.32, 1.02], [.12, 1.5]].map(bone).forEach(([a, b2], k) => k ? dx2.lineTo(a, b2) : dx2.moveTo(a, b2));
     for (const tip of [[-.32, 1.24], [-.62, .82]]) { const [a, b2] = bone(tip); dx2.moveTo(Wr[0], Wr[1]); dx2.lineTo(a, b2); }
     dx2.stroke();
-    // place it with the same parallax as the ridges around it
-    const ox = (mouse.sx - .5) * 2 * .4 * 26, oy = sp * .4 * 70;
-    ctx.save(); ctx.translate(x + ox, y + oy); ctx.rotate(Math.atan(slope) * drg.dir * .8); ctx.scale(drg.dir, 1);
-    ctx.globalAlpha = .95; ctx.drawImage(dc, DB.x0 * s, DB.y0 * s, (DB.x1 - DB.x0) * s, (DB.y1 - DB.y0) * s);
-    ctx.restore(); ctx.globalAlpha = 1;
+    c.save(); c.translate(x + ox, y + oy); c.rotate(Math.atan(slope) * d.dir * .8); c.scale(d.dir, 1);
+    c.globalAlpha = .95; c.drawImage(dc, DB.x0 * s, DB.y0 * s, (DB.x1 - DB.x0) * s, (DB.y1 - DB.y0) * s);
+    c.restore(); c.globalAlpha = 1;
   }
 
   function drawFlies(ft, oys) {
