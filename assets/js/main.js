@@ -247,7 +247,36 @@
     }
     sctx.globalAlpha = 1;
   }
-  hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); tmx = (e.clientX - r.left) / r.width; tmy = (e.clientY - r.top) / r.height; kick(); });
+  const hm = { x: 0, y: 0, in: false };
+  hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); hm.x = e.clientX - r.left; hm.y = e.clientY - r.top; hm.in = e.pointerType === 'mouse'; tmx = hm.x / r.width; tmy = hm.y / r.height; kick(); });
+  hero.addEventListener('pointerleave', () => { hm.in = false; });
+
+  /* ---- hero northern lights: ribbons drawn into a 1/3-size canvas that CSS scales up soft ---- */
+  const hlc = document.getElementById('heroLights'), lctx = hlc.getContext('2d'), lightNoise = makeNoise(99);
+  let lightSpr = [];
+  function buildLights() {
+    hlc.width = Math.max(1, Math.ceil(hw / 3)); hlc.height = Math.max(1, Math.ceil(hh / 3));
+    lightSpr = (P.lights || []).map(L => { const c = document.createElement('canvas'); c.width = 4; c.height = 128; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 128); L.cols.forEach(([o, cc]) => g.addColorStop(o, cc)); x.fillStyle = g; x.fillRect(0, 0, 4, 128); return c; });
+  }
+  function drawLights(ft) {
+    const lw = hlc.width, lh = hlc.height, k3 = lw / hw, ox = (amx - .5) * -6 * k3;
+    lctx.globalCompositeOperation = 'source-over'; lctx.globalAlpha = 1; lctx.clearRect(0, 0, lw, lh);
+    if (!P.lights) return;
+    lctx.globalCompositeOperation = 'lighter';
+    P.lights.forEach((L, li) => {
+      const sprite = lightSpr[li];
+      for (let x = 0; x < lw; x++) {
+        const X = x / k3, n1 = lightNoise(X * .0022 + ft * L.s1 + li * 11), n2 = lightNoise(X * .006 - ft * L.s2 + li * 5);
+        let yb = hh * L.base + Math.sin(X * L.f + ft * L.w + li) * hh * L.amp + (n1 - .5) * hh * .08;
+        let a = Math.pow(n2, 1.6) * L.a * (.72 + .28 * Math.sin(X * .045 + ft * .0026 + li * 2)) * (.45 + .75 * lightNoise(X * .09 + li * 3 + ft * .0004));
+        if (hm.in) { const d = Math.abs(X - hm.x); if (d < 260) { const k = 1 - d / 260; a += k * k * .4; yb += (Math.min(hm.y, hh * .5) - yb) * k * .14; } }
+        const h = hh * (L.h[0] + L.h[1] * n1);
+        lctx.globalAlpha = Math.min(1, a);
+        lctx.drawImage(sprite, x + ox, (yb - h) * k3, 1.7, h * k3);
+      }
+    });
+    lctx.globalCompositeOperation = 'source-over'; lctx.globalAlpha = 1;
+  }
   function aDraw(t) {
     amx += (tmx - amx) * .03; amy += (tmy - amy) * .03;
     actx.clearRect(0, 0, aw, ah); actx.globalCompositeOperation = 'lighter';
@@ -261,6 +290,7 @@
     });
     actx.globalCompositeOperation = 'source-over';
     drawHeroStars(RM ? 5200 : t);
+    drawLights(RM ? 5200 : t);
   }
 
   /* ---- forest ---- */
@@ -353,33 +383,6 @@
     leaves = Array.from({ length: Math.round(Math.min(56, Math.max(20, W * H / 20000))) }, () => ({ x: lr() * W, y: lr() * H, vx: 0, vy: .5, rot: lr() * 6.28, vr: (lr() - .5) * .04, flip: lr() * 6.28, vf: .02 + lr() * .04, s: 5 + lr() * 7, ph: lr() * 6.28, col: P.leafCols ? P.leafCols[Math.floor(lr() * P.leafCols.length)] : '#f7c52f' }));
   }
 
-  let auc = null, aucx = null, lightSpr = [], lightNoise = makeNoise(99);
-  function buildLights() {
-    if (!P.lights) { auc = null; return; }
-    auc = document.createElement('canvas'); auc.width = Math.ceil(W / 3); auc.height = Math.ceil(H * .62 / 3); aucx = auc.getContext('2d');
-    lightSpr = P.lights.map(L => { const c = document.createElement('canvas'); c.width = 4; c.height = 128; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 128); L.cols.forEach(([o, cc]) => g.addColorStop(o, cc)); x.fillStyle = g; x.fillRect(0, 0, 4, 128); return c; });
-  }
-  function drawLights(ft, sp) {
-    const aw2 = auc.width, ah2 = auc.height, k3 = aw2 / W;
-    aucx.globalCompositeOperation = 'source-over'; aucx.globalAlpha = 1; aucx.clearRect(0, 0, aw2, ah2);
-    aucx.globalCompositeOperation = 'lighter';
-    P.lights.forEach((L, li) => {
-      const sprite = lightSpr[li];
-      for (let x = 0; x < aw2; x++) {
-        const X = x / k3, n1 = lightNoise(X * .0022 + ft * L.s1 + li * 11), n2 = lightNoise(X * .006 - ft * L.s2 + li * 5);
-        let yb = H * L.base + Math.sin(X * L.f + ft * L.w + li) * H * L.amp + (n1 - .5) * H * .08;
-        let a = Math.pow(n2, 1.6) * L.a * (.72 + .28 * Math.sin(X * .045 + ft * .0026 + li * 2)) * (.45 + .75 * lightNoise(X * .09 + li * 3 + ft * .0004));
-        if (mouse.in) { const d = Math.abs(X - mouse.x); if (d < 260) { const k = 1 - d / 260; a += k * k * .4; yb += (Math.min(mouse.y, H * .5) - yb) * k * .14; } }
-        const h = H * (L.h[0] + L.h[1] * n1);
-        aucx.globalAlpha = Math.min(1, a);
-        aucx.drawImage(sprite, x, (yb - h) * k3, 1.7, h * k3);
-      }
-    });
-    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1;
-    ctx.drawImage(auc, (mouse.sx - .5) * 6, sp * 10, W, ah2 / k3);
-    ctx.globalCompositeOperation = 'source-over';
-  }
-
   function buildSky() {
     const cr = mulberry32(21);
     clouds = [];
@@ -436,7 +439,6 @@
       for (const s of stars) { ctx.globalAlpha = P.stars * (.25 + .75 * (.5 + .5 * Math.sin(ft * s.sp + s.ph))) * (P.stars < 1 ? Math.max(0, 1 - s.y / (H * .35)) : 1); ctx.fillRect(s.x, s.y + sp * 8, s.r, s.r); }
       ctx.globalAlpha = 1;
     }
-    if (auc) drawLights(ft, sp);
     drawBody(sp);
     for (const c of clouds) {
       if (!RM) { c.x += c.v; if (c.x > W + 20) c.x = -c.w - 20; }
