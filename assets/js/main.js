@@ -252,7 +252,9 @@
     }
     sctx.globalAlpha = 1;
   }
-  const hm = { x: 0, y: 0, in: false };
+  // raw pointer (x, y, in) plus an eased copy (sx, sy) and glow strength (k) that the lights follow,
+  // so the cursor glow fades in/out and glides instead of jumping (which read as the aurora flickering)
+  const hm = { x: 0, y: 0, in: false, sx: 0, sy: 0, k: 0 };
   hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); hm.x = e.clientX - r.left; hm.y = e.clientY - r.top; hm.in = e.pointerType === 'mouse'; tmx = hm.x / r.width; tmy = hm.y / r.height; kick(); });
   hero.addEventListener('pointerleave', () => { hm.in = false; });
 
@@ -264,20 +266,24 @@
     lightSpr = (P.lights || []).map(L => { const c = document.createElement('canvas'); c.width = 4; c.height = 128; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 128); L.cols.forEach(([o, cc]) => g.addColorStop(o, cc)); x.fillStyle = g; x.fillRect(0, 0, 4, 128); return c; });
   }
   function drawLights(ft) {
-    const lw = hlc.width, lh = hlc.height, k3 = lw / hw, ox = (amx - .5) * -6 * k3;
+    const lw = hlc.width, lh = hlc.height, k3 = lw / hw, ox = (amx - .5) * -6; // parallax, in hero px
     lctx.globalCompositeOperation = 'source-over'; lctx.globalAlpha = 1; lctx.clearRect(0, 0, lw, lh);
     if (!P.lights) return;
+    if (hm.k < .01 && hm.in) { hm.sx = hm.x; hm.sy = hm.y; } // start the glow where the cursor enters, not where it left
+    hm.k += ((hm.in ? 1 : 0) - hm.k) * (RM ? 1 : .06);
+    hm.sx += (hm.x - hm.sx) * (RM ? 1 : .12); hm.sy += (hm.y - hm.sy) * (RM ? 1 : .12);
     lctx.globalCompositeOperation = 'lighter';
     P.lights.forEach((L, li) => {
       const sprite = lightSpr[li];
       for (let x = 0; x < lw; x++) {
-        const X = x / k3, n1 = lightNoise(X * .0022 + ft * L.s1 + li * 11), n2 = lightNoise(X * .006 - ft * L.s2 + li * 5);
+        // columns stay on whole pixels; parallax slides the pattern under them (sub-pixel columns shimmered)
+        const Xs = x / k3, X = Xs - ox, n1 = lightNoise(X * .0022 + ft * L.s1 + li * 11), n2 = lightNoise(X * .006 - ft * L.s2 + li * 5);
         let yb = hh * L.base + Math.sin(X * L.f + ft * L.w + li) * hh * L.amp + (n1 - .5) * hh * .08;
         let a = Math.pow(n2, 1.6) * L.a * (.72 + .28 * Math.sin(X * .045 + ft * .0026 + li * 2)) * (.45 + .75 * lightNoise(X * .09 + li * 3 + ft * .0004));
-        if (hm.in) { const d = Math.abs(X - hm.x); if (d < 260) { const k = 1 - d / 260; a += k * k * .4; yb += (Math.min(hm.y, hh * .5) - yb) * k * .14; } }
+        if (hm.k > .005) { const d = Math.abs(Xs - hm.sx); if (d < 260) { const k = (1 - d / 260) ** 2 * hm.k; a += k * .4; yb += (Math.min(hm.sy, hh * .5) - yb) * Math.sqrt(k) * .14; } }
         const h = hh * (L.h[0] + L.h[1] * n1);
         lctx.globalAlpha = Math.min(1, a);
-        lctx.drawImage(sprite, x + ox, (yb - h) * k3, 1.7, h * k3);
+        lctx.drawImage(sprite, x, (yb - h) * k3, 1.7, h * k3);
       }
     });
     lctx.globalCompositeOperation = 'source-over'; lctx.globalAlpha = 1;
