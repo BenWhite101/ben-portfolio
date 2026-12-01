@@ -1,0 +1,23 @@
+{
+  "WordPress": "wordpress",
+  "Eleventy": "eleventy",
+  "Shopify 2.0": "shopify",
+  "HTML": "html5",
+  "CSS": "css",
+  "SCSS": "sass",
+  "LESS": "less",
+  "JavaScript": "javascript",
+  "React": "react",
+  "Alpine.js": "alpinedotjs",
+  "jQuery": "jquery",
+  "Tailwind CSS": "tailwindcss",
+  "Vite": "vite",
+  "Git": "git",
+  "Core Web Vitals": "pagespeedinsights",
+  "Figma": "figma",
+  "TypeScript": "typescript",
+  "Next.js": "nextdotjs",
+  "Shopify Theming": "shopify",
+  "Netlify": "netlify",
+  "SVG": "svg"
+}

@@ -1586,6 +1586,18 @@ pre.code {
   padding: 6px 13px;
   transition: border-color 0.2s;
 }
+.skill-pills li,
+.tags span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.skill-icon {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  fill: currentColor;
+}
 .skill-pills li:hover {
   border-color: color-mix(in srgb, var(--c1) 70%, transparent);
 }

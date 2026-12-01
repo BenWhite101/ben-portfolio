@@ -8,7 +8,7 @@
     "live": "https://remarkable-baklava-592fa2.netlify.app",
     "c1": "#7c5cff",
     "c2": "#160f33",
-    "meta": "React · Side project",
+    "meta": "React / Side project",
     "summary": "A small React app that turns a plain screenshot into a clean device mockup in seconds.",
     "points": [
       "The problem: making a good mockup meant opening Photoshop or Figma every single time. I personally needed a quick way to generate these with a bit of customisation",
@@ -26,7 +26,7 @@
     "figma": "https://www.figma.com/proto/f6WSZAQYHwE0R17uzVBkXU/DMC?node-id=916-65154&t=BokO8WvhJMUGgaUk-1&scaling=scale-down&content-scaling=fixed&page-id=44%3A11057&starting-point-node-id=134%3A28816&show-proto-sidebar=1",
     "c1": "#f2622e",
     "c2": "#1c222b",
-    "meta": "Figma · React · Design & Development",
+    "meta": "Figma / React / Design & Development",
     "summary": "Designed and built a dashboard for booking shipping containers, from Figma prototype through to a working React app.",
     "points": [
       "Designed the full user journey in Figma, from finding a job and requesting quotes to managing bookings and invoices",
@@ -41,7 +41,7 @@
     "url": "apukonline.com",
     "c1": "#3f6b5a",
     "c2": "#0f201b",
-    "meta": "Magento 2 · Frontend",
+    "meta": "Magento 2 / Frontend",
     "summary": "Reworked key parts of APUK's Magento 2 storefront to make it more stable and more accessible.",
     "points": [
       "Rebuilt the site header and footer",
@@ -59,7 +59,7 @@
     "url": "yuasa.com",
     "c1": "#b0303a",
     "c2": "#26080b",
-    "meta": "Magento 2 · Theme build",
+    "meta": "Magento 2 / Theme build",
     "summary": "Built Yuasa's Magento 2 theme end to end, from CMS content through to checkout.",
     "points": [
       "Built every core page: product listing, product, basket and checkout",
@@ -74,7 +74,7 @@
     "url": "rehome.co.uk",
     "c1": "#8a6a3a",
     "c2": "#1f170a",
-    "meta": "Magento 2 · Rebrand",
+    "meta": "Magento 2 / Rebrand",
     "summary": "Rolled out the rebrand from Used Kitchen Exchange to Rehome across the Magento 2 storefront.",
     "points": [
       "Built the new home and CMS page designs",
@@ -89,7 +89,7 @@
     "url": "shop.warnerbros.co.uk",
     "c1": "#2c5fa8",
     "c2": "#08142a",
-    "meta": "Magento 2 · Theming & maintenance",
+    "meta": "Magento 2 / Theming & maintenance",
     "summary": "Themed the Warner Bros. UK Magento 2 shop and kept it running with ongoing frontend maintenance.",
     "points": [
       "Built templates from CMS pages through to checkout",
@@ -103,7 +103,7 @@
     "url": "wearecreative.uk",
     "c1": "#d4502a",
     "c2": "#2a0d06",
-    "meta": "WordPress · Templates & maintenance",
+    "meta": "WordPress / Templates & maintenance",
     "summary": "Built CMS pages and templates for Creative UK (Creative England) and looked after their WordPress site.",
     "points": [
       "Built CMS templates and pages across the site",
@@ -118,7 +118,7 @@
     "url": "bradfords.co.uk",
     "c1": "#6b4fa0",
     "c2": "#150d26",
-    "meta": "Magento 2 · Hyvä conversion",
+    "meta": "Magento 2 / Hyvä conversion",
     "summary": "Rebuilt Bradfords' Magento 2 storefront on Hyvä, keeping the original design while modernising the code underneath.",
     "points": [
       "Worked with the Frontend Lead to match the original design as closely as possible",
@@ -133,7 +133,7 @@
     "url": "bathshack.com",
     "c1": "#2f6f8f",
     "c2": "#0a1a26",
-    "meta": "Magento 2 · Full build (M1 → M2)",
+    "meta": "Magento 2 / Full build (M1 → M2)",
     "summary": "Built a new Magento 2 store to replace Bathshack's Magento 1 site, with a full set of new CMS content pages.",
     "points": [
       "Built the whole storefront theme, from product listing to checkout",
@@ -151,7 +151,7 @@
     "url": "marlenakaminska.com",
     "c1": "#a0507a",
     "c2": "#240b19",
-    "meta": "Eleventy · Portfolio",
+    "meta": "Eleventy / Portfolio",
     "summary": "Designed, built and deployed a personal portfolio with Eleventy, starting from a Skeleton template.",
     "points": [
       "Took it from design through to deployment on Netlify",
@@ -169,7 +169,7 @@
     "url": "filminginengland.co.uk",
     "c1": "#7a4fd0",
     "c2": "#1a1033",
-    "meta": "WordPress · Templates",
+    "meta": "WordPress / Templates",
     "summary": "Built page templates and layouts used across the Filming in England site.",
     "points": [
       "Built an interactive, responsive SVG map linking to filming locations",
@@ -186,7 +186,7 @@
     "url": "grayandcosolicitors.co.uk",
     "c1": "#5b6478",
     "c2": "#141822",
-    "meta": "WordPress · Site build",
+    "meta": "WordPress / Site build",
     "summary": "Built a new WordPress site for Gray & Co, designed to make it easier for clients to get in touch.",
     "points": [
       "Designed sections of the site around the firm's requirements",
@@ -204,7 +204,7 @@
     "url": "farbgel.co.uk",
     "c1": "#b87a26",
     "c2": "#2a1a08",
-    "meta": "Magento 2 · Single-product store",
+    "meta": "Magento 2 / Single-product store",
     "summary": "Moved Farbgel from Magento 1 to Magento 2 and built a redesigned storefront alongside the migration.",
     "tags": ["Magento 2", "Migration", "eCommerce"]
   },
@@ -214,7 +214,7 @@
     "url": "heamar.co.uk",
     "c1": "#a8443f",
     "c2": "#240c0b",
-    "meta": "Magento 2 · Theme build",
+    "meta": "Magento 2 / Theme build",
     "summary": "Built a new Magento 2 theme to modernise Heamar's outdated logistics and web pages.",
     "tags": ["Magento 2", "SCSS", "CMS templates"]
   },
@@ -224,7 +224,7 @@
     "url": "lifechoicelegal.co.uk",
     "c1": "#3d5a9c",
     "c2": "#0c1428",
-    "meta": "WordPress · Site rebuild",
+    "meta": "WordPress / Site rebuild",
     "summary": "Rebuilt Life Choice Legal's WordPress site with a custom theme, simplifying the ways visitors can get in touch.",
     "points": [
       "Built a custom theme with new content and templates",
@@ -242,7 +242,7 @@
     "url": "mcafitness.co.uk",
     "c1": "#c0563a",
     "c2": "#2a0f08",
-    "meta": "WordPress · Site build",
+    "meta": "WordPress / Site build",
     "summary": "Built a new WordPress theme for McA Fitness so visitors can browse and book events.",
     "points": [
       "Integrated an events plugin for browsing and booking",
@@ -256,7 +256,7 @@
     "url": "meteorelectrical.co.uk",
     "c1": "#2f7d6d",
     "c2": "#09201b",
-    "meta": "Magento 2 · Full build (M1 → M2)",
+    "meta": "Magento 2 / Full build (M1 → M2)",
     "summary": "Built a new Magento 2 site from Figma designs to replace Meteor Electrical's Magento 1 store.",
     "points": [
       "Created the design system, elements and blocks",
@@ -271,7 +271,7 @@
     "url": "huwsgray.co.uk",
     "c1": "#4b7a3a",
     "c2": "#0f1d0a",
-    "meta": "Magento 2 · Hyvä",
+    "meta": "Magento 2 / Hyvä",
     "summary": "Built templates and turned designs into working pages on Huws Gray's Hyvä storefront.",
     "tags": ["Hyvä", "Tailwind CSS", "Alpine.js", "CMS templates"]
   }

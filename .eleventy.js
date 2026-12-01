@@ -19,6 +19,23 @@ export default function (eleventyConfig) {
   // Rebuild when a .scss file changes (during `eleventy --serve`).
   eleventyConfig.addWatchTarget("./assets/scss/")
 
+  // Inline a Simple Icons logo by slug (see _data/skillIcons.json), drawn in currentColor.
+  // Returns "" for unknown/missing slugs so skills without an icon render as plain text.
+  const iconCache = new Map()
+  eleventyConfig.addFilter("simpleIcon", (slug) => {
+    if (!slug) return ""
+    if (!iconCache.has(slug)) {
+      let svg = ""
+      try {
+        const src = fs.readFileSync(`node_modules/simple-icons/icons/${slug}.svg`, "utf8")
+        const d = src.match(/<path d="([^"]+)"/)?.[1]
+        if (d) svg = `<svg class="skill-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`
+      } catch {}
+      iconCache.set(slug, svg)
+    }
+    return iconCache.get(slug)
+  })
+
   // Copy static assets to _site — but NOT the scss source folder.
   eleventyConfig.addPassthroughCopy("assets/css")
   eleventyConfig.addPassthroughCopy("assets/js")

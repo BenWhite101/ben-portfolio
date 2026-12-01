@@ -109,7 +109,7 @@ ben.caresAbout.<span class="t">includes</span>(<span class="s">'detail'</span>);
             </svg><span class="n">100</span></div>
           <figcaption>SEO</figcaption>
         </figure>
-        <p class="gauge-note">Lighthouse, mobile · the standard I build to</p>
+        <p class="gauge-note">Lighthouse, mobile</p>
       </div>
     </aside>
   </div>
@@ -172,7 +172,7 @@ ben.caresAbout.<span class="t">includes</span>(<span class="s">'detail'</span>);
       </div> -->
       <div class="section-head">
         <div>
-          <p class="eyebrow">Selected work · 2018–2026</p>
+          <p class="eyebrow">Selected work 2018–2026</p>
           <h2 class="display" id="work-title">Live sites I've worked on.</h2>
         </div>
         <!-- <p>A mix of full Hyvä builds, Luma migrations and the smaller pieces that make trade buying easier. Each one was
@@ -213,7 +213,7 @@ ben.caresAbout.<span class="t">includes</span>(<span class="s">'detail'</span>);
               {%- endfor %}
             </div>
             {%- endif %}
-            <div class="tags" style="--c1:#9d8cff">{% for t in p.tags %}<span>{{ t }}</span>{% endfor %}</div>
+            <div class="tags" style="--c1:#9d8cff">{% for t in p.tags %}<span>{{ skillIcons[t] | simpleIcon }}{{ t }}</span>{% endfor %}</div>
             {%- if p.link or p.live or p.figma %}
             <div class="card-actions">
               {%- if p.link %}
@@ -309,7 +309,7 @@ ben.caresAbout.<span class="t">includes</span>(<span class="s">'detail'</span>);
           <h3>{{ g.group }}</h3>
           <ul class="skill-pills">
             {%- for s in g.items %}
-            <li>{{ s }}</li>
+            <li>{{ skillIcons[s] | simpleIcon }}{{ s }}</li>
             {%- endfor %}
           </ul>
         </div>
