@@ -1730,11 +1730,12 @@ pre.code {
 html:has(.lightbox[open]) {
   overflow: hidden;
 }
+/* hugs the image: short (landscape) shots get a short box, full-page shots cap at the viewport and scroll */
 .lightbox {
   width: min(1200px, calc(100vw - 32px));
-  height: calc(100dvh - 48px);
+  height: fit-content; /* not auto: a modal dialog is pinned top and bottom, so auto would stretch it to fill */
   max-width: none;
-  max-height: none;
+  max-height: calc(100dvh - 48px);
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -1783,7 +1784,7 @@ html:has(.lightbox[open]) {
   color: var(--ink);
 }
 .lb-body {
-  flex: 1;
+  flex: 0 1 auto;
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;

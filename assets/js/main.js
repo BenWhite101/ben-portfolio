@@ -83,6 +83,10 @@
   if (lb) {
     const lbImg = lb.querySelector('img'), lbTitle = lb.querySelector('.lb-title'), lbBody = lb.querySelector('.lb-body');
     document.querySelectorAll('.zoom-btn').forEach(btn => btn.addEventListener('click', () => {
+      // reserve the image's shape before it loads, so the box opens at the right height instead of jumping
+      const cardImg = btn.closest('.mock').querySelector('.m-shot img');
+      if (cardImg && cardImg.naturalWidth) { lbImg.width = cardImg.naturalWidth; lbImg.height = cardImg.naturalHeight; }
+      else { lbImg.removeAttribute('width'); lbImg.removeAttribute('height'); }
       lbImg.src = btn.dataset.zoom; lbImg.alt = `Full-page screenshot of the ${btn.dataset.title} website`;
       lbTitle.textContent = btn.dataset.title; lbBody.scrollTop = 0;
       lb.showModal(); lbBody.focus();
