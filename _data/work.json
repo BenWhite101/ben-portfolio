@@ -128,6 +128,24 @@
     "tags": ["Hyvä", "Tailwind CSS", "Alpine.js", "Core Web Vitals"]
   },
   {
+    "name": "Huws Gray",
+    "img": "huws.png",
+    "url": "huwsgray.co.uk",
+    "c1": "#4b7a3a",
+    "c2": "#0f1d0a",
+    "meta": "Magento 2 / Hyvä build",
+    "summary": "Worked on Huws Gray's Magento 2 Hyvä build, which improved site speed across the board.",
+    "points": [
+      "Built templates and turned designs into working pages",
+      "Worked on accessibility across the build",
+      "Used Hyvä and Tailwind CSS for a lighter, faster frontend"
+    ],
+    "metrics": [
+      { "value": "95/100", "label": "performance score" }
+    ],
+    "tags": ["Hyvä", "Tailwind CSS", "Alpine.js", "Accessibility"]
+  },
+  {
     "name": "Bathshack",
     "img": "bathshack.png",
     "url": "bathshack.com",
@@ -264,15 +282,5 @@
       "Developed marketing emails"
     ],
     "tags": ["Magento 2", "LESS", "Figma", "HTML email"]
-  },
-  {
-    "name": "Huws Gray",
-    "img": "huws.png",
-    "url": "huwsgray.co.uk",
-    "c1": "#4b7a3a",
-    "c2": "#0f1d0a",
-    "meta": "Magento 2 / Hyvä",
-    "summary": "Built templates and turned designs into working pages on Huws Gray's Hyvä storefront.",
-    "tags": ["Hyvä", "Tailwind CSS", "Alpine.js", "CMS templates"]
   }
 ]
