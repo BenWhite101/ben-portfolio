@@ -65,16 +65,25 @@
     });
   }
 
-  /* ---- work: show the first eight (six on mobile), "See more" reveals the rest ---- */
+  /* ---- work: CSS shows whole rows (6 / 8 / 9 cards by column count), "Reveal more" shows the rest ---- */
   const moreBtn = document.getElementById('work-more');
   if (moreBtn) {
     const grid = document.querySelector('.work-grid');
-    grid.classList.add('is-collapsed'); moreBtn.hidden = false;
+    const countEl = document.getElementById('work-more-count');
+    const hiddenCards = () => [...grid.children].filter(c => getComputedStyle(c).display === 'none');
+    const updateCount = () => {
+      if (!grid.classList.contains('is-collapsed')) return;
+      const n = hiddenCards().length;
+      countEl.textContent = '+' + n; moreBtn.parentElement.hidden = n === 0;
+    };
+    grid.classList.add('is-collapsed'); moreBtn.hidden = false; updateCount();
+    ['(max-width: 920px)', '(min-width: 1280px)'].forEach(q => matchMedia(q).addEventListener('change', updateCount));
     moreBtn.addEventListener('click', () => {
-      grid.classList.remove('is-collapsed'); grid.classList.add('is-revealing');
+      const fresh = hiddenCards();
+      fresh.forEach((c, i) => { c.style.setProperty('--i', i); c.classList.add('is-new'); });
+      grid.classList.remove('is-collapsed');
       moreBtn.setAttribute('aria-expanded', 'true'); moreBtn.parentElement.hidden = true;
-      const firstNew = matchMedia('(max-width: 920px)').matches ? '[data-extra]' : '[data-extra]:not([data-extra="mobile"])';
-      grid.querySelector(firstNew)?.querySelector('.m-shot')?.focus({ preventScroll: true });
+      fresh[0]?.querySelector('.m-shot')?.focus({ preventScroll: true });
     });
   }
 

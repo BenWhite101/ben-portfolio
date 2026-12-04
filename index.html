@@ -173,7 +173,7 @@ ben.caresAbout.<span class="t">includes</span>(<span class="s">'detail'</span>);
       <div class="section-head">
         <div>
           <p class="eyebrow">Selected work 2018–2026</p>
-          <h2 class="display" id="work-title">Live sites I've worked on.</h2>
+          <h2 class="display" id="work-title">Projects I've worked on.</h2>
         </div>
         <!-- <p>A mix of full Hyvä builds, Luma migrations and the smaller pieces that make trade buying easier. Each one was
           measured before and after launch.</p> -->
@@ -181,7 +181,7 @@ ben.caresAbout.<span class="t">includes</span>(<span class="s">'detail'</span>);
 
       <div class="work-grid">
         {%- for p in work %}
-        <article class="card"{% if forloop.index > 8 %} data-extra style="--i:{{ forloop.index | minus: 7 }}"{% elsif forloop.index > 6 %} data-extra="mobile" style="--i:{{ forloop.index | minus: 7 }}"{% endif %}>
+        <article class="card">
           <div class="mock" style="--c1:{{ p.c1 }};--c2:{{ p.c2 }}">
             <div class="win win-shot">
               <div class="m-bar" aria-hidden="true"><i></i><i></i><i></i><span>{{ p.url }}</span></div>
@@ -214,8 +214,14 @@ ben.caresAbout.<span class="t">includes</span>(<span class="s">'detail'</span>);
             </div>
             {%- endif %}
             <div class="tags" style="--c1:#9d8cff">{% for t in p.tags %}<span>{{ skillIcons[t] | simpleIcon }}{{ t }}</span>{% endfor %}</div>
-            {%- if p.link or p.live or p.figma %}
+            {%- if p.link or p.live or p.figma or p.site %}
             <div class="card-actions">
+              {%- if p.site %}
+              <a class="card-link" href="{{ p.site }}" target="_blank" rel="noopener" aria-label="Visit the {{ p.name }} website (opens in a new tab)">
+                <span>Visit site</span>
+                <svg class="cta-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg>
+              </a>
+              {%- endif %}
               {%- if p.link %}
               <a class="card-cta" href="{{ p.link }}">
                 <span class="cta-label">Case study</span>
@@ -244,7 +250,7 @@ ben.caresAbout.<span class="t">includes</span>(<span class="s">'detail'</span>);
       {%- if extra > 0 %}
       <div class="work-more">
         <button class="btn btn-ghost magnetic" type="button" id="work-more" aria-expanded="false" hidden>
-          Reveal more work <span class="work-more-count hidden-mob">+{{ work.size | minus: 8 }}</span><span class="work-more-count hidden-desk">+{{ extra }}</span>
+          Reveal more work <span class="work-more-count" id="work-more-count"></span>
         </button>
       </div>
       {%- endif %}

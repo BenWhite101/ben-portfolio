@@ -916,6 +916,26 @@ pre.code {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(20px, 3vw, 32px);
 }
+/* larger desktops: three cards a row, with the work section widened past the
+   usual 1200px so each card keeps a comfortable width */
+@media (min-width: 1280px) {
+  #work > .wrap {
+    max-width: 1536px;
+  }
+  .work-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /* the wider grid no longer lines up with the page's left edge, so the
+     heading centres over it instead */
+  #work .section-head {
+    grid-template-columns: minmax(0, 1fr);
+    text-align: center;
+  }
+  #work .section-head .eyebrow {
+    justify-content: center;
+    margin-inline: auto;
+  }
+}
 .card {
   position: relative;
   border-radius: 22px;
@@ -1392,12 +1412,65 @@ pre.code {
 .card-cta:active {
   transform: translateY(0) scale(0.98);
 }
+/* visit site: a quieter text link beside the pills, so the live site
+   is there for anyone who wants it without competing with the main actions */
+.card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px;
+  margin-right: auto;
+  font: 600 0.88rem var(--f-body);
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition:
+    color 0.25s,
+    text-decoration-color 0.25s;
+}
+.card-link svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.card-link:hover,
+.card-link:focus-visible {
+  color: var(--amber);
+  text-decoration-color: currentColor;
+}
+.card-link:hover .cta-arrow,
+.card-link:focus-visible .cta-arrow {
+  transform: translate(2px, -2px);
+}
+.card-link:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
 
-/* see more: JS collapses to eight cards (six on mobile), then fades the rest in, staggered */
-.work-grid.is-collapsed .card[data-extra]:not([data-extra="mobile"]) {
+/* see more: JS collapses the grid to whole rows (six cards in one column,
+   eight in two, nine in three), then fades the rest in, staggered */
+.work-grid.is-collapsed .card:nth-child(n + 9) {
   display: none;
 }
-.work-grid.is-revealing .card[data-extra]:not([data-extra="mobile"]) {
+@media (max-width: 920px) {
+  .work-grid.is-collapsed .card:nth-child(n + 7) {
+    display: none;
+  }
+}
+@media (min-width: 1280px) {
+  .work-grid.is-collapsed .card:nth-child(9) {
+    display: flex;
+  }
+}
+.work-grid .card.is-new {
   /* "backwards" only, so the tilt transform takes over again once it finishes */
   animation: cardIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   animation-delay: calc(min(var(--i, 0), 6) * 0.08s);
@@ -2471,13 +2544,6 @@ footer a:hover {
 @media (max-width: 920px) {
   .hidden-mob {
     display: none !important;
-  }
-  .work-grid.is-collapsed .card[data-extra="mobile"] {
-    display: none;
-  }
-  .work-grid.is-revealing .card[data-extra="mobile"] {
-    animation: cardIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-    animation-delay: calc(min(var(--i, 0), 6) * 0.08s);
   }
   .hero-grid,
   .forest-inner,
