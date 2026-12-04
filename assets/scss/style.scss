@@ -1517,6 +1517,12 @@ pre.code {
 .about {
   padding-top: 0;
 }
+/* about and skills have no top padding, so when a nav link jumps to them
+   stop short by the sticky header's height plus a little breathing room */
+.about,
+.skills {
+  scroll-margin-top: calc(64px + clamp(24px, 4vw, 48px));
+}
 .about-grid {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
