@@ -19,5 +19,7 @@
   "Next.js": "nextdotjs",
   "Mailchimp": "mailchimp",
   "Netlify": "netlify",
-  "SVG": "svg"
+  "SVG": "svg",
+  "Laravel": "laravel",
+  "MongoDB": "mongodb"
 }

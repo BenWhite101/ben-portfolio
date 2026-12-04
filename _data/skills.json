@@ -7,7 +7,7 @@
   {
     "group": "Languages & templating",
     "c1": "#6ee7b7",
-    "items": ["HTML", "CSS", "SCSS", "LESS", "JavaScript", "Liquid", "PHTML Templating", "Layout XML"]
+    "items": ["HTML", "CSS", "SCSS", "LESS", "JavaScript", "TypeScript", "Liquid", "PHTML Templating", "Layout XML"]
   },
   {
     "group": "Frameworks & libraries",
@@ -38,6 +38,6 @@
     "group": "Currently learning",
     "c1": "#f4a062",
     "learning": true,
-    "items": ["TypeScript"]
+    "items": ["Laravel", "MongoDB"]
   }
 ]
