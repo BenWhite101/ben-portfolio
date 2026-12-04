@@ -146,6 +146,22 @@
     "tags": ["Hyvä", "Tailwind CSS", "Alpine.js", "Accessibility"]
   },
   {
+    "name": "Autoglym",
+    "img": "autoglym.png",
+    "url": "autoglym.com",
+    "c1": "#d81e2a",
+    "c2": "#2a0709",
+    "meta": "Magento 2 / Customer journey & branding",
+    "summary": "Improved the customer journey across Autoglym's online store, with custom functionality, brand-led design updates and customer emails.",
+    "points": [
+      "Developed new CMS pages across the store",
+      "Built custom blocks and functionality, including improvements to the product page",
+      "Refined the design to bring the store closer in line with the Autoglym brand",
+      "Developed customer emails to match the new look"
+    ],
+    "tags": ["Magento 2", "CMS templates", "Custom blocks", "UI/UX", "HTML email"]
+  },
+  {
     "name": "Bathshack",
     "img": "bathshack.png",
     "url": "bathshack.com",
