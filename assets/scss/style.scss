@@ -301,10 +301,31 @@ p {
 .nav-links .nav-cta:hover {
   color: var(--on-acc);
 }
+/* CV: an outlined pill, sized to match the solid "Get in touch" one beside it */
 .nav-links .nav-cv {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding: 7px 15px 7px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(var(--text-rgb), 0.03);
+  color: var(--moon);
+  font-weight: 600;
+  line-height: 1.2;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.nav-links .nav-cv:hover,
+.nav-links .nav-cv:focus-visible {
+  border-color: rgba(var(--acc-rgb), 0.5);
+  background: rgba(var(--acc-rgb), 0.08);
+}
+/* sit the two pills closer together than the text links */
+.nav-links li:has(> .nav-cv) {
+  margin-right: -14px;
 }
 /* small download arrow used on CV links */
 .dl-icon {
@@ -2638,6 +2659,15 @@ footer a:hover {
   }
   .nav-links .nav-cta {
     text-align: center;
+    margin-top: 8px;
+  }
+  .nav-links li:has(> .nav-cv) {
+    margin-right: 0;
+  }
+  .nav-links .nav-cv {
+    display: flex;
+    justify-content: center;
+    padding: 11px 0;
     margin-top: 8px;
   }
   .two {
