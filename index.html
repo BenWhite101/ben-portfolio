@@ -185,15 +185,44 @@ ben.caresAbout.<span class="t">includes</span>(<span class="s">'detail'</span>);
 
       <div class="work-grid">
         {%- for p in work %}
+        {%- comment %} Projects with 2+ "shots" in work.json get the screenshot slider; everything else is a single shot {% endcomment %}
+        {%- assign multi = false %}
+        {%- if p.shots and p.shots.size > 1 %}{% assign multi = true %}{% endif %}
         <article class="card">
-          <div class="mock" style="--c1:{{ p.c1 }};--c2:{{ p.c2 }}">
+          <div class="mock" style="--c1:{{ p.c1 }};--c2:{{ p.c2 }}"{% if multi %} data-slider{% endif %}>
             <div class="win win-shot">
-              <div class="m-bar" aria-hidden="true"><i></i><i></i><i></i><span>{{ p.url }}</span></div>
+              <div class="m-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span class="m-url" aria-hidden="true" data-host="{{ p.url }}">{{ p.url }}{% if multi %}{{ p.shots[0].path }}{% endif %}</span>
+                {%- if multi %}
+                <span class="m-dots" role="group" aria-label="Choose a {{ p.name }} screenshot">
+                  {%- for s in p.shots %}<button type="button" data-go="{{ forloop.index0 }}" aria-label="{{ s.label }}"{% if forloop.first %} aria-current="true"{% endif %}></button>{% endfor -%}
+                </span>
+                {%- endif %}
+              </div>
+              {%- if multi %}
+              <div class="m-track" role="group" aria-roledescription="carousel" aria-label="{{ p.name }} screenshots">
+                {%- for s in p.shots %}
+                <div class="m-shot{% if s.fit %} is-fit{% endif %}" tabindex="0" role="region" aria-roledescription="slide"
+                  aria-label="{{ s.label }}, {{ forloop.index }} of {{ p.shots.size }} (scrollable)" data-label="{{ s.label }}" data-path="{{ s.path }}"{% unless forloop.first %} inert{% endunless %}>
+                  <img src="/assets/img/{{ s.img }}" alt="{% if s.alt %}{{ s.alt }}{% else %}Full-page screenshot of the {{ p.name }} {{ s.label | downcase }}{% endif %}" loading="lazy" decoding="async">
+                </div>
+                {%- endfor %}
+              </div>
+              {%- else %}
               <div class="m-shot{% if p.fit %} is-fit{% endif %}"{% unless p.fit %} tabindex="0" role="region" aria-label="{{ p.name }} screenshot (scrollable)"{% endunless %}>
                 <img src="/assets/img/{{ p.img }}" alt="{% if p.alt %}{{ p.alt }}{% else %}Full-page screenshot of the {{ p.name }} website{% endif %}" loading="lazy" decoding="async">
               </div>
+              {%- endif %}
             </div>
-            <button class="zoom-btn" type="button" data-zoom="/assets/img/{{ p.img }}" data-title="{{ p.name }}"
+            {%- if multi %}
+            <button class="slide-btn is-prev" type="button" data-dir="-1" aria-label="Previous {{ p.name }} screenshot" disabled>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg>
+            </button>
+            <button class="slide-btn is-next" type="button" data-dir="1" aria-label="Next {{ p.name }} screenshot">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+            </button>
+            <span class="sr-only" aria-live="polite"></span>
+            {%- endif %}
+            <button class="zoom-btn" type="button" data-zoom="/assets/img/{% if multi %}{{ p.shots[0].img }}{% else %}{{ p.img }}{% endif %}" data-title="{{ p.name }}"
               aria-label="Magnify {{ p.name }} screenshot">
               <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               Magnify
@@ -261,7 +290,16 @@ ben.caresAbout.<span class="t">includes</span>(<span class="s">'detail'</span>);
 
       <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-title">
         <div class="lb-head">
-          <p class="lb-title" id="lightbox-title"></p>
+          <p class="lb-title"><span id="lightbox-title"></span><span class="lb-sub"></span></p>
+          <div class="lb-nav" hidden>
+            <button class="lb-arrow" type="button" data-dir="-1" aria-label="Previous screenshot">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg>
+            </button>
+            <span class="lb-count" aria-live="polite"></span>
+            <button class="lb-arrow" type="button" data-dir="1" aria-label="Next screenshot">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+            </button>
+          </div>
           <button class="lb-close" type="button" aria-label="Close">✕</button>
         </div>
         <div class="lb-body" tabindex="0">
@@ -303,6 +341,92 @@ ben.caresAbout.<span class="t">includes</span>(<span class="s">'detail'</span>);
         </ul> -->
       </div>
     </div>
+
+    <!-- What I bring: four disciplines, each with a small animated scene that plays when it scrolls into view -->
+    <div class="wrap bring hidden" id="bring">
+      <ul class="bring-grid" aria-label="What I bring">
+        <li class="bring-card" style="--c1:#9d8cff; --i:0">
+          <div class="bring-vis vis-design" aria-hidden="true">
+            <span class="vis-label">Frame · 1440</span>
+            <div class="vd-frame">
+              <i class="vd-bar" style="--fx:-40px; --fy:-14px; --fr:-8deg; --d:.15s"></i>
+              <i class="vd-hero" style="--fx:34px; --fy:-20px; --fr:6deg; --d:.25s"><b></b><b></b><b></b><b></b></i>
+              <i class="vd-tile" style="--fx:-30px; --fy:22px; --fr:10deg; --d:.35s"></i>
+              <i class="vd-tile" style="--fx:6px; --fy:30px; --fr:-12deg; --d:.42s"></i>
+              <i class="vd-tile" style="--fx:36px; --fy:18px; --fr:8deg; --d:.49s"></i>
+            </div>
+            <svg class="vd-cursor" viewBox="0 0 12 16"><path d="M1 1v12.5l3.3-3.1 2.4 5.1 2.1-1-2.4-4.9H11z" /></svg>
+          </div>
+          <p class="bring-kind"><span class="num">01</span>Design &amp; UX</p>
+          <h3>Interfaces people understand first time.</h3>
+          <p class="bring-proof">Figma · wireframes · design tokens</p>
+        </li>
+
+        <li class="bring-card" style="--c1:#6ee7b7; --i:1">
+          <div class="bring-vis vis-front" aria-hidden="true">
+            <span class="vis-label">&lt;ProductCard /&gt;</span>
+            <div class="vf-row">
+              <div class="vf-dev vf-sm" style="--d:.1s">
+                <div class="vf-tile" style="--d:.35s"><i class="s-img"></i><i class="s-ln"></i><i class="s-btn"></i></div>
+              </div>
+              <div class="vf-dev vf-md" style="--d:.2s">
+                <div class="vf-tile" style="--d:.6s"><i class="s-img"></i><i class="s-ln"></i><i class="s-btn"></i></div>
+                <div class="vf-tile" style="--d:.7s"><i class="s-img"></i><i class="s-ln"></i><i class="s-btn"></i></div>
+              </div>
+              <div class="vf-dev vf-lg" style="--d:.3s">
+                <div class="vf-tile" style="--d:.85s"><i class="s-img"></i><i class="s-ln"></i><i class="s-btn"></i></div>
+                <div class="vf-tile" style="--d:.95s"><i class="s-img"></i><i class="s-ln"></i><i class="s-btn"></i></div>
+                <div class="vf-tile" style="--d:1.05s"><i class="s-img"></i><i class="s-ln"></i><i class="s-btn"></i></div>
+              </div>
+            </div>
+          </div>
+          <p class="bring-kind"><span class="num">02</span>Front-end</p>
+          <h3>Components built once, used everywhere.</h3>
+          <p class="bring-proof">Tailwind · Alpine.js · React</p>
+        </li>
+
+        <li class="bring-card is-featured" style="--c1:#f07ab8; --i:2">
+          <div class="bring-vis vis-theme" aria-hidden="true">
+            <div class="vt-page vt-old">
+              <i class="s-nav"></i>
+              <i class="s-img"><span class="s-spin"></span><span class="vt-tag">Luma</span></i>
+              <span class="s-info"><i class="s-t1"></i><i class="s-t2"></i><i class="s-t3"></i><i class="s-btn"></i></span>
+            </div>
+            <div class="vt-page vt-new">
+              <i class="s-nav"></i>
+              <i class="s-img"><span class="vt-tag">Hyvä</span></i>
+              <span class="s-info"><i class="s-t1"></i><i class="s-t2"></i><i class="s-price"></i><i class="s-btn"></i></span>
+            </div>
+            <span class="vt-line"></span>
+            <span class="vis-label">yourstore.com</span>
+          </div>
+          <p class="bring-kind"><span class="num">03</span>eCommerce development <span class="bring-badge">Specialism</span></p>
+          <h3>Storefronts on Magento 2, Hyvä, WordPress &amp; Shopify.</h3>
+          <p class="bring-proof">30+ live sites · Luma → Hyvä migrations</p>
+        </li>
+
+        <li class="bring-card" style="--c1:#67c6ee; --i:3">
+          <div class="bring-vis vis-speed" aria-hidden="true">
+            <div class="vs-ring">
+              <svg viewBox="0 0 56 56">
+                <circle class="bg" cx="28" cy="28" r="24"></circle>
+                <circle class="fg" cx="28" cy="28" r="24"></circle>
+              </svg>
+              <span class="vs-n"><span class="vs-fail">Fail</span><span class="vs-pass">Pass</span></span>
+            </div>
+            <ul class="vs-checks">
+              <li style="--d:.5s">LCP</li>
+              <li style="--d:.75s">INP</li>
+              <li style="--d:1s">CLS</li>
+              <li style="--d:1.25s">WCAG 2.2</li>
+            </ul>
+          </div>
+          <p class="bring-kind"><span class="num">04</span>Speed &amp; access</p>
+          <h3>Fast and usable for everyone.</h3>
+          <p class="bring-proof">WCAG 2.2 AA · Core Web Vitals</p>
+        </li>
+      </ul>
+    </div>
   </section>
 
   <section class="section skills" id="skills" aria-labelledby="skills-title">
@@ -310,7 +434,7 @@ ben.caresAbout.<span class="t">includes</span>(<span class="s">'detail'</span>);
       <div class="section-head">
         <div>
           <p class="eyebrow">Skills &amp; tools</p>
-          <h2 class="display" id="skills-title">What I bring to a build.</h2>
+          <h2 class="display" id="skills-title">The toolkit behind it.</h2>
         </div>
       </div>
       <div class="skill-groups">

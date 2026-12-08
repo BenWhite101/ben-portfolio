@@ -55,13 +55,40 @@
       el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .22}px, ${(e.clientY - r.top - r.height / 2) * .32}px)`; });
       el.addEventListener('pointerleave', () => el.style.transform = '');
     });
-    document.querySelectorAll('.card').forEach(c => {
+    document.querySelectorAll('.card, .bring-card').forEach(c => {
       c.addEventListener('pointermove', e => {
         const r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
         c.style.setProperty('--ry', ((px - .5) * 7) + 'deg'); c.style.setProperty('--rx', ((.5 - py) * 5) + 'deg');
         c.style.setProperty('--gx', (px * 100) + '%'); c.style.setProperty('--gy', (py * 100) + '%');
       });
       c.addEventListener('pointerleave', () => { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); });
+    });
+  }
+
+  /* ---- what I bring: each card fades in and plays its scene once it scrolls into view;
+     hovering replays it. Without JS or with reduced motion the finished scenes just show. ---- */
+  const bring = document.getElementById('bring');
+  if (bring && !RM && 'IntersectionObserver' in window) {
+    const cards = [...bring.querySelectorAll('.bring-card')];
+    const play = c => {
+      c.classList.remove('is-play');
+      void c.offsetWidth; // restart the CSS animations
+      c.classList.add('is-play');
+      c.dataset.played = Date.now();
+    };
+    bring.classList.add('is-armed');
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      e.target.classList.add('is-in');
+      play(e.target);
+    }), { threshold: .35 });
+    cards.forEach(c => {
+      io.observe(c);
+      // replay on hover, but not while the last run is still going
+      if (FINE) c.addEventListener('pointerenter', () => {
+        if (c.classList.contains('is-in') && Date.now() - c.dataset.played > 2200) play(c);
+      });
     });
   }
 
@@ -87,19 +114,122 @@
     });
   }
 
-  /* ---- work screenshots: magnify into a scrollable lightbox ---- */
+  // when a control is about to be disabled while it has focus, hand focus to its partner instead of losing it
+  const keepFocus = (btn, off, partner) => { if (off && document.activeElement === btn) partner.focus(); btn.disabled = off; };
+
+  /* ---- work screenshots: slider for cards whose project lists 2+ "shots" in work.json ----
+     Pairs with the "screenshot slider" block in style.scss. The track is native scroll-snap, so
+     swipe and trackpad need no code here; this keeps the arrows, dots, URL bar and focus in step. */
+  const sliders = new Map(); // .mock -> { index, go, shots }
+  document.querySelectorAll('.mock[data-slider]').forEach(mock => {
+    const track = mock.querySelector('.m-track'), slides = [...track.children];
+    const win = mock.querySelector('.win-shot'), url = mock.querySelector('.m-url'), live = mock.querySelector('.sr-only');
+    const dots = [...mock.querySelectorAll('.m-dots button')];
+    const prev = mock.querySelector('.slide-btn.is-prev'), next = mock.querySelector('.slide-btn.is-next');
+    let index = 0, lock = false, unlockTimer;
+
+    const set = i => {
+      if (i === index) return;
+      const hadFocus = slides[index].contains(document.activeElement);
+      index = i;
+      slides.forEach((s, k) => { s.inert = k !== i; }); // only the visible page is tabbable
+      if (hadFocus) slides[i].focus({ preventScroll: true });
+      dots.forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
+      keepFocus(prev, i === 0, next); keepFocus(next, i === slides.length - 1, prev);
+      url.textContent = url.dataset.host + (slides[i].dataset.path || '');
+      url.classList.remove('is-swap'); void url.offsetWidth; url.classList.add('is-swap');
+      const s = slides[i];
+      win.classList.toggle('at-end', s.scrollTop + s.clientHeight >= s.scrollHeight - 4);
+      live.textContent = `${s.dataset.label}, ${i + 1} of ${slides.length}`;
+    };
+    const nearest = () => Math.round(track.scrollLeft / track.clientWidth);
+    const unlock = () => { lock = false; set(nearest()); };
+    const go = (i, smooth = true) => {
+      i = Math.max(0, Math.min(slides.length - 1, i));
+      // ignore the in-between scroll positions of a button-driven slide (0 → 2 would flash 1)
+      lock = true; clearTimeout(unlockTimer); unlockTimer = setTimeout(unlock, 900);
+      track.scrollTo({ left: i * track.clientWidth, behavior: smooth && !RM ? 'smooth' : 'auto' });
+      set(i);
+    };
+
+    track.addEventListener('scroll', () => { if (!lock) set(nearest()); }, { passive: true });
+    track.addEventListener('scrollend', () => { if (lock) { clearTimeout(unlockTimer); unlock(); } });
+    prev.addEventListener('click', () => go(index - 1));
+    next.addEventListener('click', () => go(index + 1));
+    dots.forEach(d => d.addEventListener('click', () => go(+d.dataset.go)));
+    mock.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      go(index + (e.key === 'ArrowRight' ? 1 : -1));
+    });
+    // keep the current page lined up if the card changes width
+    new ResizeObserver(() => { track.scrollLeft = index * track.clientWidth; }).observe(track);
+    // the later pages are lazy images hidden off to the side: fetch them once the card is close
+    const pre = new IntersectionObserver(es => {
+      if (!es.some(e => e.isIntersecting)) return;
+      pre.disconnect();
+      slides.forEach(s => { s.querySelector('img').loading = 'eager'; });
+    }, { rootMargin: '400px' });
+    pre.observe(mock);
+
+    sliders.set(mock, {
+      get index() { return index; },
+      go,
+      shots: () => slides.map(s => { const img = s.querySelector('img'); return { src: img.currentSrc || img.src, el: img, alt: img.alt, label: s.dataset.label }; }),
+    });
+  });
+
+  /* ---- work screenshots: magnify into a scrollable lightbox (a gallery when the card is a slider) ---- */
   const lb = document.getElementById('lightbox');
   if (lb) {
-    const lbImg = lb.querySelector('img'), lbTitle = lb.querySelector('.lb-title'), lbBody = lb.querySelector('.lb-body');
-    document.querySelectorAll('.zoom-btn').forEach(btn => btn.addEventListener('click', () => {
+    const lbImg = lb.querySelector('img'), lbTitle = lb.querySelector('#lightbox-title'), lbSub = lb.querySelector('.lb-sub');
+    const lbBody = lb.querySelector('.lb-body'), lbNav = lb.querySelector('.lb-nav'), lbCount = lb.querySelector('.lb-count');
+    const [lbPrev, lbNext] = lb.querySelectorAll('.lb-arrow');
+    let shots = [], at = 0, owner = null;
+
+    const show = i => {
+      at = Math.max(0, Math.min(shots.length - 1, i));
+      const s = shots[at];
       // reserve the image's shape before it loads, so the box opens at the right height instead of jumping
-      const cardImg = btn.closest('.mock').querySelector('.m-shot img');
-      if (cardImg && cardImg.naturalWidth) { lbImg.width = cardImg.naturalWidth; lbImg.height = cardImg.naturalHeight; }
+      if (s.el && s.el.naturalWidth) { lbImg.width = s.el.naturalWidth; lbImg.height = s.el.naturalHeight; }
       else { lbImg.removeAttribute('width'); lbImg.removeAttribute('height'); }
-      lbImg.src = btn.dataset.zoom; lbImg.alt = `Full-page screenshot of the ${btn.dataset.title} website`;
-      lbTitle.textContent = btn.dataset.title; lbBody.scrollTop = 0;
+      if (lbImg.src !== new URL(s.src, location.href).href) {
+        lbImg.classList.add('is-swap');
+        lbImg.onload = lbImg.onerror = () => requestAnimationFrame(() => lbImg.classList.remove('is-swap'));
+        lbImg.src = s.src;
+      }
+      lbImg.alt = s.alt; lbSub.textContent = s.label || '';
+      lbCount.textContent = shots.length > 1 ? `${at + 1} / ${shots.length}` : '';
+      keepFocus(lbPrev, at === 0, lbNext); keepFocus(lbNext, at === shots.length - 1, lbPrev);
+      lbBody.scrollTop = 0;
+    };
+
+    document.querySelectorAll('.zoom-btn').forEach(btn => btn.addEventListener('click', () => {
+      const mock = btn.closest('.mock');
+      owner = sliders.get(mock) || null;
+      shots = owner ? owner.shots()
+        : [{ src: btn.dataset.zoom, el: mock.querySelector('.m-shot img'), alt: `Full-page screenshot of the ${btn.dataset.title} website`, label: '' }];
+      lbTitle.textContent = btn.dataset.title;
+      lbNav.hidden = shots.length < 2;
+      show(owner ? owner.index : 0);
       lb.showModal(); lbBody.focus();
     }));
+    lbPrev.addEventListener('click', () => show(at - 1));
+    lbNext.addEventListener('click', () => show(at + 1));
+    lb.addEventListener('keydown', e => {
+      if (shots.length < 2 || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+      e.preventDefault();
+      show(at + (e.key === 'ArrowRight' ? 1 : -1));
+    });
+    // horizontal swipe on touch screens
+    let sx = 0, sy = 0;
+    lbBody.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    lbBody.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (shots.length > 1 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) show(at + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+    // closing leaves the card on whichever page was last viewed
+    lb.addEventListener('close', () => { if (owner && owner.index !== at) owner.go(at); owner = null; });
     lb.querySelector('.lb-close').addEventListener('click', () => lb.close());
     lb.addEventListener('click', e => { if (e.target === lb) lb.close(); }); // backdrop click
   }
@@ -112,12 +242,15 @@
     const shots = [...document.querySelectorAll('.m-shot:not(.is-fit)')];
     shots.forEach(shot => {
       const win = shot.closest('.win-shot'), mock = shot.closest('.mock');
-      const pill = document.createElement('span');
-      pill.className = 'scroll-hint'; pill.setAttribute('aria-hidden', 'true');
-      pill.innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12"><path d="M8 3v9m-3.5-3.5L8 12l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Scroll';
-      mock.appendChild(pill); win.classList.add('has-fade');
+      if (!mock.querySelector('.scroll-hint')) { // one pill per card, even when it holds several slides
+        const pill = document.createElement('span');
+        pill.className = 'scroll-hint'; pill.setAttribute('aria-hidden', 'true');
+        pill.innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12"><path d="M8 3v9m-3.5-3.5L8 12l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Scroll';
+        mock.appendChild(pill);
+      }
+      win.classList.add('has-fade');
       shot.addEventListener('scroll', () => {
-        if (shot.dataset.peeking) return;
+        if (shot.dataset.peeking || shot.inert) return;
         if (shot.scrollTop > 8) mock.classList.add('was-scrolled');
         win.classList.toggle('at-end', shot.scrollTop + shot.clientHeight >= shot.scrollHeight - 4);
       }, { passive: true });
@@ -141,12 +274,14 @@
     if (!RM) {
       let queued = 0;
       const io = new IntersectionObserver(es => es.forEach(e => {
-        if (!e.isIntersecting) return;
+        // a slider's off-screen pages wait until they're the page in view (they settle fully into view)
+        const later = e.target.parentElement.classList.contains('m-track') && e.target.previousElementSibling;
+        if (!e.isIntersecting || e.intersectionRatio < (later ? .99 : .6) || e.target.inert) return;
         io.unobserve(e.target);
         const shot = e.target, img = shot.querySelector('img');
         const go = () => setTimeout(() => peek(shot), 350 + (queued++ % 2) * 250); // stagger cards in the same row
         img.complete ? go() : img.addEventListener('load', go, { once: true });
-      }), { threshold: .6 });
+      }), { threshold: [.6, .99] });
       shots.forEach(s => io.observe(s));
     }
   }

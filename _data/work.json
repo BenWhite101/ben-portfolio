@@ -57,6 +57,11 @@
   {
     "name": "Yuasa Batteries",
     "img": "yuasa.jpg",
+    "shots": [
+      { "img": "yuasa.jpg", "label": "Home", "path": "/uk/" },
+      { "img": "plp/yuasa.jpg", "label": "Product listing", "path": "/uk/ybx5000-series" },
+      { "img": "pdp/yuasa.jpg", "label": "Product page", "path": "/uk/ybx5202" }
+    ],
     "url": "yuasa.com",
     "site": "https://www.yuasa.com/uk/",
     "c1": "#b0303a",
