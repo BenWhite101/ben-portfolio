@@ -1,5 +1,23 @@
 [
   {
+    "name": "Benjo UI",
+    "img": "benjoui.png",
+    "fit": true,
+    "alt": "Screenshot of the Benjo UI home page showing live Dynamic Island, OTP verification and animated tabs components beside the component category list",
+    "url": "benjoui.netlify.app",
+    "live": "https://benjoui.netlify.app",
+    "c1": "#ff6a3d",
+    "c2": "#160b07",
+    "meta": "React / Side project",
+    "summary": "A UI library of modern, interactive components. Every one is live, so you can try it, theme it and then take the code.",
+    "points": [
+      "50+ live components across ten categories, from navigation and forms to eCommerce and checkout",
+      "Four complete UX journeys, such as checkout and onboarding, showing components working together",
+      "Includes a search palette, an interactive playground and design foundations, with light and dark themes and reduced-motion support"
+    ],
+    "tags": ["React", "Vite", "Tailwind CSS", "UI/UX", "Netlify"]
+  },
+  {
     "name": "Easy Device Mockup Generator",
     "img": "shotframe.png",
     "fit": true,
@@ -16,43 +34,6 @@
       "Now it's drop in a screenshot, pick a device and background, and download a sharp PNG"
     ],
     "tags": ["React", "Vite", "CSS", "Netlify"]
-  },
-  {
-    "name": "DeliverMyContainer",
-    "img": "dmc.png",
-    "fit": true,
-    "alt": "Screenshot of the DeliverMyContainer dashboard showing cards for finding jobs, quotes, active jobs, watchlist and invoices",
-    "url": "dmc",
-    "figma": "https://www.figma.com/proto/f6WSZAQYHwE0R17uzVBkXU/DMC?node-id=916-65154&t=BokO8WvhJMUGgaUk-1&scaling=scale-down&content-scaling=fixed&page-id=44%3A11057&starting-point-node-id=134%3A28816&show-proto-sidebar=1",
-    "c1": "#f2622e",
-    "c2": "#1c222b",
-    "meta": "Figma / React / Design & Development",
-    "summary": "Designed and built a dashboard for booking shipping containers, from Figma prototype through to a working React app.",
-    "points": [
-      "Designed the full user journey in Figma, from finding a job and requesting quotes to managing bookings and invoices",
-      "Built a clickable prototype to test the flows before writing any code",
-      "Developed the dashboard in React and Tailwind CSS with reusable components that match the designs"
-    ],
-    "tags": ["Figma", "React", "Tailwind CSS", "UI/UX", "Design"]
-  },
-  {
-    "name": "APUK",
-    "img": "apuk.jpg",
-    "url": "apukonline.com",
-    "site": "https://www.apukonline.com",
-    "c1": "#3f6b5a",
-    "c2": "#0f201b",
-    "meta": "Magento 2 / Frontend",
-    "summary": "Reworked key parts of APUK's Magento 2 storefront to make it more stable and more accessible.",
-    "points": [
-      "Rebuilt the site header and footer",
-      "Built new CMS pages from Figma designs",
-      "Fixed accessibility issues across the store"
-    ],
-    "metrics": [
-      { "value": "0.092", "label": "CLS after the rework" }
-    ],
-    "tags": ["Magento 2", "SCSS", "Figma", "Accessibility", "Core Web Vitals"]
   },
   {
     "name": "Yuasa Batteries",
@@ -74,6 +55,43 @@
       "Created reusable templates and components for CMS content"
     ],
     "tags": ["Magento 2", "SCSS", "CMS templates", "HTML email", "Core Web Vitals"]
+  },
+  {
+    "name": "APUK",
+    "img": "apuk.jpg",
+    "url": "apukonline.com",
+    "site": "https://www.apukonline.com",
+    "c1": "#3f6b5a",
+    "c2": "#0f201b",
+    "meta": "Magento 2 / Frontend",
+    "summary": "Reworked key parts of APUK's Magento 2 storefront to make it more stable and more accessible.",
+    "points": [
+      "Rebuilt the site header and footer",
+      "Built new CMS pages from Figma designs",
+      "Fixed accessibility issues across the store"
+    ],
+    "metrics": [
+      { "value": "0.092", "label": "CLS after the rework" }
+    ],
+    "tags": ["Magento 2", "SCSS", "Figma", "Accessibility", "Core Web Vitals"]
+  },
+  {
+    "name": "DeliverMyContainer",
+    "img": "dmc.png",
+    "fit": true,
+    "alt": "Screenshot of the DeliverMyContainer dashboard showing cards for finding jobs, quotes, active jobs, watchlist and invoices",
+    "url": "dmc",
+    "figma": "https://www.figma.com/proto/f6WSZAQYHwE0R17uzVBkXU/DMC?node-id=916-65154&t=BokO8WvhJMUGgaUk-1&scaling=scale-down&content-scaling=fixed&page-id=44%3A11057&starting-point-node-id=134%3A28816&show-proto-sidebar=1",
+    "c1": "#f2622e",
+    "c2": "#1c222b",
+    "meta": "Figma / React / Design & Development",
+    "summary": "Designed and built a dashboard for booking shipping containers, from Figma prototype through to a working React app.",
+    "points": [
+      "Designed the full user journey in Figma, from finding a job and requesting quotes to managing bookings and invoices",
+      "Built a clickable prototype to test the flows before writing any code",
+      "Developed the dashboard in React and Tailwind CSS with reusable components that match the designs"
+    ],
+    "tags": ["Figma", "React", "Tailwind CSS", "UI/UX", "Design"]
   },
   {
     "name": "Rehome",
