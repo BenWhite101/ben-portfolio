@@ -92,26 +92,147 @@
     });
   }
 
-  /* ---- work: CSS shows whole rows (6 / 8 / 9 cards by column count), "Reveal more" shows the rest ---- */
+  /* ---- work: filter bar + "Reveal more" ----
+     "All work" collapses to whole rows (6 / 8 / 9 cards by column count) until "Reveal more" is used.
+     A category shows every matching card. Switching animates with FLIP: cards that stay glide to their
+     new slot, cards that leave fade out where they stood, and new ones rise in, staggered. */
+  const workGrid = document.querySelector('.work-grid');
   const moreBtn = document.getElementById('work-more');
-  if (moreBtn) {
-    const grid = document.querySelector('.work-grid');
+  const filterBar = document.getElementById('work-filter');
+  if (workGrid) {
+    const cards = [...workGrid.querySelectorAll(':scope > .card')];
     const countEl = document.getElementById('work-more-count');
-    const hiddenCards = () => [...grid.children].filter(c => getComputedStyle(c).display === 'none');
-    const updateCount = () => {
-      if (!grid.classList.contains('is-collapsed')) return;
-      const n = hiddenCards().length;
-      countEl.textContent = '+' + n; moreBtn.parentElement.hidden = n === 0;
+    const shown = c => getComputedStyle(c).display !== 'none' && !c.classList.contains('is-leaving');
+    let expanded = !moreBtn, filter = 'all';
+    let settle = () => {}; // stops any filter animation mid-flight (set up with the filter bar)
+
+    const status = document.getElementById('work-filter-status');
+    // keep the "Reveal more" count and the result line in step with what is on screen
+    const updateMore = () => {
+      const visible = cards.filter(shown).length;
+      if (moreBtn) {
+        const n = workGrid.classList.contains('is-collapsed') ? cards.length - visible : 0;
+        countEl.textContent = '+' + n;
+        moreBtn.parentElement.hidden = n === 0;
+      }
+      if (status) {
+        const b = filterBar.querySelector(`.wf-btn[data-filter="${filter}"]`);
+        status.textContent = filter === 'all'
+          ? (visible < cards.length ? `Showing ${visible} of ${cards.length} projects` : `Showing all ${cards.length} projects`)
+          : `Showing ${visible} ${b.dataset.noun} project${visible === 1 ? '' : 's'}`;
+      }
     };
-    grid.classList.add('is-collapsed'); moreBtn.hidden = false; updateCount();
-    ['(max-width: 920px)', '(min-width: 1280px)'].forEach(q => matchMedia(q).addEventListener('change', updateCount));
-    moreBtn.addEventListener('click', () => {
-      const fresh = hiddenCards();
-      fresh.forEach((c, i) => { c.style.setProperty('--i', i); c.classList.add('is-new'); });
-      grid.classList.remove('is-collapsed');
-      moreBtn.setAttribute('aria-expanded', 'true'); moreBtn.parentElement.hidden = true;
-      fresh[0]?.querySelector('.m-shot')?.focus({ preventScroll: true });
-    });
+    // the visible state for the current filter, without any animation
+    const applyState = () => {
+      cards.forEach(c => c.classList.toggle('is-filtered', filter !== 'all' && !c.dataset.cats.split(' ').includes(filter)));
+      workGrid.classList.toggle('is-collapsed', filter === 'all' && !expanded);
+      updateMore();
+    };
+
+    if (moreBtn) {
+      moreBtn.hidden = false;
+      ['(max-width: 920px)', '(min-width: 1280px)'].forEach(q => matchMedia(q).addEventListener('change', updateMore));
+      moreBtn.addEventListener('click', () => {
+        settle();
+        const fresh = cards.filter(c => !shown(c));
+        fresh.forEach((c, i) => {
+          c.style.setProperty('--i', i); c.classList.add('is-new');
+          // drop it once played, or it would replay whenever a filter brings the card back
+          const done = e => { if (e.target === c) { c.classList.remove('is-new'); c.removeEventListener('animationend', done); } };
+          c.addEventListener('animationend', done);
+        });
+        expanded = true; applyState();
+        moreBtn.setAttribute('aria-expanded', 'true');
+        fresh[0]?.querySelector('.m-shot')?.focus({ preventScroll: true });
+      });
+    }
+
+    if (filterBar) {
+      const btns = [...filterBar.querySelectorAll('.wf-btn')];
+      const track = filterBar.querySelector('.wf-track'), ink = filterBar.querySelector('.wf-ink');
+      const EASE = 'cubic-bezier(.2,.8,.2,1)';
+      let running = [];
+      const unpin = c => { c.classList.remove('is-leaving'); c.inert = false; ['top', 'left', 'width', 'height'].forEach(p => c.style.removeProperty(p)); };
+      settle = () => { running.forEach(a => a.cancel()); running = []; cards.forEach(unpin); };
+
+      // slide the highlight pill under the pressed button (and keep it in view when the bar scrolls)
+      const moveInk = (instant) => {
+        const b = btns.find(x => x.getAttribute('aria-pressed') === 'true');
+        if (!b) return;
+        if (instant) ink.style.transition = 'none';
+        ink.style.width = b.offsetWidth + 'px';
+        ink.style.transform = `translateX(${b.offsetLeft}px)`;
+        if (instant) { void ink.offsetWidth; ink.style.transition = ''; }
+      };
+
+      const setFilter = (id, animate = !RM) => {
+        if (!btns.some(b => b.dataset.filter === id)) id = 'all';
+        btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === id)));
+        moveInk(!animate);
+        const active = btns.find(b => b.dataset.filter === id);
+        // on narrow screens the bar scrolls sideways: centre the chosen filter (never scrolls the page)
+        if (track.scrollWidth > track.clientWidth) track.scrollTo({ left: active.offsetLeft - (track.clientWidth - active.offsetWidth) / 2, behavior: animate ? 'smooth' : 'auto' });
+        if (id === filter) return;
+
+        // F: where everything is now (mid-animation positions included, so rapid clicks retarget smoothly)
+        const g0 = workGrid.getBoundingClientRect();
+        const before = new Map(cards.filter(shown).map(c => [c, c.getBoundingClientRect()]));
+        settle();
+
+        filter = id; applyState();
+        const url = new URL(location.href);
+        id === 'all' ? url.searchParams.delete('work') : url.searchParams.set('work', id);
+        history.replaceState(history.state, '', url);
+        if (!animate) return;
+
+        // L: where they end up. Leaving cards are pinned where they stood, out of the flow.
+        const leaving = [...before.keys()].filter(c => !shown(c));
+        leaving.forEach(c => {
+          const r = before.get(c);
+          Object.assign(c.style, { top: (r.top - g0.top) + 'px', left: (r.left - g0.left) + 'px', width: r.width + 'px', height: r.height + 'px' });
+          c.classList.add('is-leaving'); c.inert = true;
+        });
+        const g1 = workGrid.getBoundingClientRect();
+
+        // I + P
+        const play = (el, frames, opts) => { const a = el.animate(frames, { easing: EASE, fill: 'backwards', ...opts }); running.push(a); return a; };
+        play(workGrid, [{ height: g0.height + 'px' }, { height: g1.height + 'px' }], { duration: 520 });
+        leaving.forEach(c => {
+          const a = play(c, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.94)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' });
+          a.finished.then(() => { unpin(c); a.cancel(); }, () => {}); // cancel drops the held opacity: 0
+        });
+        let k = 0;
+        cards.filter(shown).forEach(c => {
+          const r0 = before.get(c), r1 = c.getBoundingClientRect();
+          if (r0) {
+            const dx = r0.left - r1.left, dy = r0.top - r1.top;
+            if (Math.abs(dx) > 1 || Math.abs(dy) > 1) play(c, [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 560, delay: 60 });
+          } else {
+            // only stagger the ones that will actually be seen
+            const onScreen = r1.top < innerHeight && r1.bottom > 0;
+            play(c, [{ opacity: 0, transform: 'translateY(24px) scale(.96)' }, { opacity: 1, transform: 'none' }],
+              { duration: 480, delay: 140 + (onScreen ? Math.min(k++, 6) * 55 : 0) });
+          }
+        });
+      };
+
+      btns.forEach(b => b.addEventListener('click', () => setFilter(b.dataset.filter)));
+      // left/right arrows step through the filters, Home/End jump to the ends
+      track.addEventListener('keydown', e => {
+        const i = btns.indexOf(document.activeElement);
+        if (i < 0) return;
+        const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: btns.length - 1 }[e.key];
+        if (j === undefined) return;
+        e.preventDefault();
+        btns[(j + btns.length) % btns.length].focus();
+      });
+
+      filterBar.hidden = false;
+      new ResizeObserver(() => moveInk(true)).observe(track);
+      document.fonts?.ready.then(() => moveInk(true));
+      setFilter(new URLSearchParams(location.search).get('work') || 'all', false);
+    }
+    applyState();
   }
 
   // when a control is about to be disabled while it has focus, hand focus to its partner instead of losing it

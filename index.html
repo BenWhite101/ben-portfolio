@@ -183,12 +183,30 @@ ben.caresAbout.<span class="t">includes</span>(<span class="s">'detail'</span>);
           measured before and after launch.</p> -->
       </div>
 
+      {%- comment %} Filter bar: categories come from _data/workFilters.json, each project lists its "cats" in
+      work.json. Hidden until main.js wires it up, so without JS the full grid simply shows. {% endcomment %}
+      <div class="work-filter" id="work-filter" hidden>
+        <div class="wf-track" role="group" aria-label="Filter projects by type">
+          <span class="wf-ink" aria-hidden="true"></span>
+          {%- for f in workFilters %}
+          {%- assign n = 0 %}
+          {%- for p in work %}{% if f.id == "all" or p.cats contains f.id %}{% assign n = n | plus: 1 %}{% endif %}{% endfor %}
+          {%- if n > 0 %}
+          <button type="button" class="wf-btn" data-filter="{{ f.id }}" data-noun="{{ f.noun }}" data-count="{{ n }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+            <span class="wf-label">{{ f.label }}</span><span class="wf-count" aria-hidden="true">{{ n }}</span>
+          </button>
+          {%- endif %}
+          {%- endfor %}
+        </div>
+        <p class="wf-status" id="work-filter-status" aria-live="polite">Showing all {{ work.size }} projects</p>
+      </div>
+
       <div class="work-grid">
         {%- for p in work %}
         {%- comment %} Projects with 2+ "shots" in work.json get the screenshot slider; everything else is a single shot {% endcomment %}
         {%- assign multi = false %}
         {%- if p.shots and p.shots.size > 1 %}{% assign multi = true %}{% endif %}
-        <article class="card">
+        <article class="card" data-cats="{{ p.cats | join: ' ' }}">
           <div class="mock" style="--c1:{{ p.c1 }};--c2:{{ p.c2 }}"{% if multi %} data-slider{% endif %}>
             <div class="win win-shot">
               <div class="m-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span class="m-url" aria-hidden="true" data-host="{{ p.url }}">{{ p.url }}{% if multi %}{{ p.shots[0].path }}{% endif %}</span>

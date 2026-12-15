@@ -2151,6 +2151,174 @@ pre.code {
   margin-left: 4px;
 }
 
+/* ---------- work filter ----------
+   A glass segmented control above the grid. One amber pill (.wf-ink) slides
+   under whichever filter is pressed, and each filter shows its project count.
+   main.js reveals the bar, so without JS the full grid shows with no controls.
+   Filtered-out cards drop out of the grid; .is-leaving pins a card where it
+   stood while it fades, so the cards that stay can glide into the gap. */
+#work .section-head {
+  margin-bottom: clamp(28px, 4vw, 40px);
+}
+.work-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-bottom: clamp(24px, 3.4vw, 40px);
+  animation: fade 0.8s 0.2s both;
+}
+.wf-track {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  gap: 2px;
+  max-width: 100%;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(var(--surf-rgb), 0.32);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(var(--text-rgb), 0.05);
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.wf-track::-webkit-scrollbar {
+  display: none;
+}
+.wf-ink {
+  position: absolute;
+  z-index: -1;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  width: 0;
+  border-radius: 999px;
+  background: var(--amber);
+  box-shadow:
+    0 8px 26px -10px rgba(var(--acc-rgb), 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.wf-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px 8px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--soft);
+  font: 600 0.88rem var(--f-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 0.25s,
+    background 0.25s;
+  -webkit-tap-highlight-color: transparent;
+}
+.wf-btn:hover {
+  color: var(--moon);
+  background: rgba(var(--text-rgb), 0.05);
+}
+.wf-btn[aria-pressed="true"] {
+  color: var(--on-acc);
+  background: transparent;
+}
+.wf-btn:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: -2px;
+}
+.wf-btn[aria-pressed="true"]:focus-visible {
+  outline-color: var(--on-acc);
+  outline-offset: -4px;
+}
+.wf-btn:active {
+  transform: scale(0.97);
+}
+.wf-count {
+  min-width: 1.9em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(var(--text-rgb), 0.07);
+  color: var(--muted);
+  font: 500 0.7rem/1.4 var(--f-mono);
+  text-align: center;
+  transition:
+    color 0.25s,
+    background 0.25s;
+}
+.wf-btn[aria-pressed="true"] .wf-count {
+  background: color-mix(in srgb, var(--on-acc) 14%, transparent);
+  color: var(--on-acc);
+}
+.wf-status {
+  margin: 0;
+  font: 500 0.76rem var(--f-mono);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.work-grid {
+  position: relative; /* containing block for leaving cards */
+  overflow-anchor: none; /* the grid resizing mustn't nudge the scroll position */
+}
+.work-grid .card.is-filtered {
+  display: none;
+}
+.work-grid .card.is-leaving {
+  display: flex !important;
+  position: absolute;
+  margin: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+@media (min-width: 1280px) {
+  .work-filter {
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+  }
+}
+@media (max-width: 620px) {
+  /* full-bleed scroller on phones, so the row can run off the edge as a hint */
+  .work-filter {
+    gap: 12px;
+  }
+  .wf-track {
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: calc(var(--gutter) - 1px);
+    max-width: none;
+    width: calc(100% + var(--gutter) * 2);
+    border-radius: 0;
+    border-inline: 0;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+    border-block: 0;
+    scroll-padding-inline: var(--gutter);
+  }
+  .wf-btn {
+    border: 1px solid var(--line);
+    background: rgba(var(--surf-rgb), 0.32);
+  }
+  .wf-btn[aria-pressed="true"] {
+    border-color: transparent;
+    background: transparent;
+  }
+  .wf-ink {
+    top: 5px;
+    bottom: 5px;
+  }
+}
+
 /* ---------- about ---------- */
 .about {
   padding-top: 0;

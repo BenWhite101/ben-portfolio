@@ -1,0 +1,7 @@
+[
+  { "id": "all", "label": "All work" },
+  { "id": "ecommerce", "label": "Magento & Hyvä", "noun": "eCommerce" },
+  { "id": "wordpress", "label": "WordPress", "noun": "WordPress" },
+  { "id": "react", "label": "React apps", "noun": "React" },
+  { "id": "design", "label": "UI/UX & design", "noun": "design" }
+]
