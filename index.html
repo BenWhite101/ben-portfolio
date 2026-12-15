@@ -298,13 +298,18 @@ ben.caresAbout.<span class="t">includes</span>(<span class="s">'detail'</span>);
         {%- endfor %}
       </div>
       {%- assign extra = work.size | minus: 6 %}
-      {%- if extra > 0 %}
-      <div class="work-more">
+      <div class="work-more" hidden>
+        {%- if extra > 0 %}
         <button class="btn btn-ghost magnetic" type="button" id="work-more" aria-expanded="false" hidden>
-          Reveal more work <span class="work-more-count" id="work-more-count"></span>
+          <span class="work-more-label">Reveal more work</span> <span class="work-more-count" id="work-more-count"></span>
+          <svg class="work-more-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6" /></svg>
+        </button>
+        {%- endif %}
+        <button class="btn btn-ghost magnetic" type="button" id="work-top" hidden>
+          Back to filters
+          <svg class="work-more-icon is-up" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6" /></svg>
         </button>
       </div>
-      {%- endif %}
 
       <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-title">
         <div class="lb-head">

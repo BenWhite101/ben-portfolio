@@ -2150,6 +2150,32 @@ pre.code {
   color: var(--muted);
   margin-left: 4px;
 }
+.work-more-count:empty {
+  display: none;
+}
+.work-more .btn + .btn {
+  margin-left: 12px;
+}
+.work-more-icon {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* "Show less" and "Back to filters" point up */
+#work-more[aria-expanded="true"] .work-more-icon,
+.work-more-icon.is-up {
+  transform: rotate(180deg);
+}
+/* Reveal / Show less / Back to filters scroll here: stop below the sticky header */
+.work-filter,
+.work-grid > .card {
+  scroll-margin-top: calc(64px + env(safe-area-inset-top, 0px) + 16px);
+}
 
 /* ---------- work filter ----------
    A glass segmented control above the grid. One amber pill (.wf-ink) slides

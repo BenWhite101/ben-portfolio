@@ -107,14 +107,28 @@
     let settle = () => {}; // stops any filter animation mid-flight (set up with the filter bar)
 
     const status = document.getElementById('work-filter-status');
-    // keep the "Reveal more" count and the result line in step with what is on screen
+    const topBtn = document.getElementById('work-top');
+    const moreRow = topBtn?.parentElement;
+    const moreLabel = moreBtn?.querySelector('.work-more-label');
+    const scrollMode = () => RM ? 'auto' : 'smooth';
+    // keep the buttons under the grid and the result line in step with what is on screen:
+    //   All, collapsed -> "Reveal more work +n"   All, expanded -> "Show less"   a category -> "Back to filters"
     const updateMore = () => {
       const visible = cards.filter(shown).length;
+      let showMore = false, showTop = false;
       if (moreBtn) {
-        const n = workGrid.classList.contains('is-collapsed') ? cards.length - visible : 0;
-        countEl.textContent = '+' + n;
-        moreBtn.parentElement.hidden = n === 0;
+        const collapsed = workGrid.classList.contains('is-collapsed');
+        const n = collapsed ? cards.length - visible : 0;
+        countEl.textContent = n ? '+' + n : '';
+        moreLabel.textContent = collapsed ? 'Reveal more work' : 'Show less';
+        moreBtn.setAttribute('aria-expanded', String(!collapsed));
+        showMore = filter === 'all' && (collapsed ? n > 0 : expanded);
       }
+      // only worth offering the way back once the list is taller than the screen
+      if (topBtn && filterBar && !filterBar.hidden) showTop = filter !== 'all' && workGrid.offsetHeight > innerHeight;
+      if (moreBtn) moreBtn.hidden = !showMore;
+      if (topBtn) topBtn.hidden = !showTop;
+      if (moreRow) moreRow.hidden = !showMore && !showTop;
       if (status) {
         const b = filterBar.querySelector(`.wf-btn[data-filter="${filter}"]`);
         status.textContent = filter === 'all'
@@ -128,12 +142,33 @@
       workGrid.classList.toggle('is-collapsed', filter === 'all' && !expanded);
       updateMore();
     };
+    // change the grid while holding the page still: by its scroll position, or with `el` kept where it
+    // sits on screen. Left alone, the browser's scroll anchoring keeps the button under the reader, which
+    // dropped them at the very bottom of the opened list.
+    const keepPlace = (el, change) => {
+      const y = el ? el.getBoundingClientRect().top : scrollY;
+      change();
+      if (el) scrollBy({ top: el.getBoundingClientRect().top - y, behavior: 'instant' });
+      else scrollTo({ top: y, behavior: 'instant' });
+    };
+    // back up to the filters (or the heading when there are none), handing focus to the pressed filter
+    const toFilters = () => {
+      const target = filterBar && !filterBar.hidden ? filterBar : document.getElementById('work');
+      target.scrollIntoView({ block: 'start', behavior: scrollMode() });
+      (filterBar?.querySelector('.wf-btn[aria-pressed="true"]'))?.focus({ preventScroll: true });
+    };
+    topBtn?.addEventListener('click', toFilters);
 
     if (moreBtn) {
-      moreBtn.hidden = false;
       ['(max-width: 920px)', '(min-width: 1280px)'].forEach(q => matchMedia(q).addEventListener('change', updateMore));
       moreBtn.addEventListener('click', () => {
         settle();
+        if (expanded) {
+          // Show less: fold the list back up, then glide up to the filters
+          keepPlace(moreBtn, () => { expanded = false; applyState(); });
+          toFilters();
+          return;
+        }
         const fresh = cards.filter(c => !shown(c));
         fresh.forEach((c, i) => {
           c.style.setProperty('--i', i); c.classList.add('is-new');
@@ -141,9 +176,12 @@
           const done = e => { if (e.target === c) { c.classList.remove('is-new'); c.removeEventListener('animationend', done); } };
           c.addEventListener('animationend', done);
         });
-        expanded = true; applyState();
-        moreBtn.setAttribute('aria-expanded', 'true');
-        fresh[0]?.querySelector('.m-shot')?.focus({ preventScroll: true });
+        // the first new card takes the button's place on screen, then scrolls up to the top
+        keepPlace(null, () => { expanded = true; applyState(); });
+        if (fresh[0]) {
+          fresh[0].scrollIntoView({ block: 'start', behavior: scrollMode() });
+          (fresh[0].querySelector('.m-shot[tabindex]') || fresh[0].querySelector('a, button'))?.focus({ preventScroll: true });
+        }
       });
     }
 
