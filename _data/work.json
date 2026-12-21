@@ -6,6 +6,7 @@
     "alt": "Screenshot of the Benjo UI home page showing live Dynamic Island, OTP verification and animated tabs components beside the component category list",
     "url": "benjoui.netlify.app",
     "live": "https://benjoui.netlify.app",
+    "figma": "https://www.figma.com/design/LmTUIOFb68BRqUaYPnapo5/Benjo-UI-%E2%80%94-Components?node-id=16-2&t=Ov6uGARSQON0x0kH-1",
     "c1": "#ff6a3d",
     "c2": "#160b07",
     "meta": "React / Side project",
