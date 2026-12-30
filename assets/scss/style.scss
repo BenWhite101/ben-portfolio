@@ -2072,6 +2072,25 @@ pre.code {
 .card-cta:active {
   transform: translateY(0) scale(0.98);
 }
+/* password for a live site that sits behind one: one click selects it, ready to copy */
+.card-actions .card-pass {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  font: 500 0.88rem var(--f-body);
+  color: var(--soft);
+}
+.card-pass code {
+  padding: 4px 9px;
+  border: 1px dashed rgba(var(--acc-rgb), 0.45);
+  border-radius: 7px;
+  font: 600 0.84rem var(--f-mono);
+  color: var(--moon);
+  user-select: all;
+  -webkit-user-select: all;
+}
 /* visit site: a quieter text link beside the pills, so the live site
    is there for anyone who wants it without competing with the main actions */
 .card-link {
