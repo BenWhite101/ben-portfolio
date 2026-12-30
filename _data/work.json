@@ -56,24 +56,21 @@
     "tags": ["Magento 2", "SCSS", "CMS templates", "HTML email", "Core Web Vitals"]
   },
   {
-    "name": "APUK",
-    "img": "apuk.jpg",
-    "url": "apukonline.com",
-    "site": "https://www.apukonline.com",
-    "c1": "#3f6b5a",
-    "c2": "#0f201b",
-    "meta": "Magento 2 / Frontend",
-    "cats": ["ecommerce"],
-    "summary": "Reworked key parts of APUK's Magento 2 storefront to make it more stable and more accessible.",
+    "name": "Tolfdir",
+    "img": "tolfdir.jpg",
+    "url": "tolfdir",
+    "c1": "#95bf47",
+    "c2": "#5e8e3e",
+    "meta": "Shopify / Side project",
+    "cats": ["shopify"],
+    "summary": "A complete Shopify theme built on Online Store 2.0, shown as a made-up homeware store called Tolfdir.",
     "points": [
-      "Rebuilt the site header and footer",
-      "Built new CMS pages from Figma designs",
-      "Fixed accessibility issues across the store"
+      "Variant picker, cart drawer and collection filters with live counts, all updating without a page reload",
+      "Full-width mega menu, search suggestions as you type and a \"shop the look\" photo with product points the merchant can position",
+      "Merchants control the colour schemes, fonts and layout through sections and nested theme blocks",
+      "Browsing, filtering, searching and adding to cart all work without JavaScript"
     ],
-    "metrics": [
-      { "value": "0.092", "label": "CLS after the rework" }
-    ],
-    "tags": ["Magento 2", "SCSS", "Figma", "Accessibility", "Core Web Vitals"]
+    "tags": ["Shopify 2.0", "Liquid", "JavaScript", "CSS"]
   },
   {
     "name": "DeliverMyContainer",
@@ -159,6 +156,26 @@
       "Fixed existing styling issues and improved CLS scores"
     ],
     "tags": ["Hyvä", "Tailwind CSS", "Alpine.js", "Core Web Vitals"]
+  },
+  {
+    "name": "APUK",
+    "img": "apuk.jpg",
+    "url": "apukonline.com",
+    "site": "https://www.apukonline.com",
+    "c1": "#3f6b5a",
+    "c2": "#0f201b",
+    "meta": "Magento 2 / Frontend",
+    "cats": ["ecommerce"],
+    "summary": "Reworked key parts of APUK's Magento 2 storefront to make it more stable and more accessible.",
+    "points": [
+      "Rebuilt the site header and footer",
+      "Built new CMS pages from Figma designs",
+      "Fixed accessibility issues across the store"
+    ],
+    "metrics": [
+      { "value": "0.092", "label": "CLS after the rework" }
+    ],
+    "tags": ["Magento 2", "SCSS", "Figma", "Accessibility", "Core Web Vitals"]
   },
   {
     "name": "Huws Gray",
